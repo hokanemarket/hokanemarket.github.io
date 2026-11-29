@@ -1,4 +1,4 @@
 User-agent: *
 Allow: /
 Disallow: /carrito.html
-Sitemap: https://hokanemarket.github.io/sitemap.xml
+Sitemap: https://hokane.es/sitemap.xml
