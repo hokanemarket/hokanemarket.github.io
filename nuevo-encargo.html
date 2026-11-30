@@ -88,11 +88,22 @@
   });
   const note = (t, ok) => { $("nNote").textContent = t; $("nNote").className = "acc-note " + (ok ? "ok" : "err"); };
   let files = [];
-  $("nFiles").onchange = () => {
-    files = [...$("nFiles").files].slice(0, 5);
+  const drawThumbs = () => {
     $("nThumbs").innerHTML = "";
-    files.forEach(f => { const i = new Image(); i.src = URL.createObjectURL(f); i.style.cssText = "height:64px;border-radius:8px"; $("nThumbs").appendChild(i); });
-    if ($("nFiles").files.length > 5) note("Solo se envían las 5 primeras fotos.");
+    files.forEach((f, idx) => {
+      const w = document.createElement("div"); w.style.cssText = "position:relative";
+      const i = new Image(); i.src = URL.createObjectURL(f); i.alt = f.name; i.style.cssText = "height:72px;border-radius:8px;display:block";
+      const b = document.createElement("button"); b.type = "button"; b.textContent = "✕"; b.setAttribute("aria-label", "Quitar foto " + f.name);
+      b.style.cssText = "position:absolute;top:-6px;right:-6px;width:24px;height:24px;border-radius:50%;border:0;background:var(--accent);color:#fff;cursor:pointer;font-size:.8rem;line-height:1";
+      b.onclick = () => { files.splice(idx, 1); drawThumbs(); note(""); };
+      w.append(i, b); $("nThumbs").appendChild(w);
+    });
+  };
+  $("nFiles").onchange = () => {
+    const nuevas = [...$("nFiles").files];
+    for (const f of nuevas) { if (files.length >= 5) { note("Máximo 5 fotos."); break; } if (!files.some(x => x.name === f.name && x.size === f.size)) files.push(f); }
+    $("nFiles").value = "";   // permite volver a elegir la misma foto después de quitarla
+    drawThumbs();
   };
   await HK.whenSupa(); 
   if (!HK.ok) { $("nLoading").textContent = "Los encargos online se activan muy pronto. Mientras tanto, escríbenos a " + CONFIG.email + "."; return; }
