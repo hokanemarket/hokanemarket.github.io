@@ -107,6 +107,20 @@
     return {zoom(d) { setZ(zf * (d > 0 ? .8 : 1.25)); }, dispose() { alive = false; io.disconnect(); removeEventListener("resize", fit); r.dispose(); }};
   }
 
+  function offers(c, pk) {
+    const P = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {}), e = n => (typeof euro === "function") ? euro(n) : n + " €", it = [];
+    if (!pk) return "";
+    const one = P[pk.single], three = P[pk.three], pack = P[c.pack];
+    if (one) it.push(`<b>Suelta</b> ${e(one.price)}`);
+    if (three) it.push(`<b>3 sueltas</b> ${e(three.price)}`);
+    if (pack) {
+      const m = /\((\d+) minis\)/.exec(pack.name || ""), n = pk.size || (m && +m[1]);
+      const save = one && n ? n * one.price - pack.price : 0;
+      it.push(`<b>${pk.size ? "Pack de " + n + " a elegir" : "Set completo" + (n ? " de " + n : "")}</b> ${e(pack.price)}${save > 0.01 ? ` <span class="soft">(ahorras ${e(save)})</span>` : ""}`);
+    }
+    return it.length ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem">${it.join(" · ")}</p>` : "";
+  }
+
   function open(id, scroll) {
     const c = CATS.find(x => x.id === id && !x.soon); if (!c) return;
     catsEl.querySelectorAll(".mcat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === id));
@@ -114,7 +128,7 @@
     const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {})[c.pack], pk = PICK[c.id];
     gal.hidden = false;
     gal.innerHTML = `<div class="mgal-head"><div><span class="label">Categoría</span><h2>${c.name}</h2>
-      <p class="soft">Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane.</p></div>
+      <p class="soft">Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane.</p>${offers(c, pk)}</div>
       ${p ? `<div class="mgal-buy"><div style="text-align:right"><span class="price num">${p.price} €</span>${(m => m ? `<small class="soft" style="display:block">${pk && pk.size ? "Pack de " + m[1] + " minis a elegir" : "Set de " + m[1] + " minis"}</small>` : "")(/\((\d+) minis\)/.exec(p.name || ""))}</div>${(typeof CONFIG !== "undefined" && !CONFIG.salesOpen) ? `<button class="btn" type="button" disabled title="La tienda abre muy pronto">Próximamente</button>` : `<button class="btn" type="button" data-add="${c.pack}">Añadir el pack <span class="arrow">→</span></button>`}</div>` : ""}</div>
       <div class="mgrid">${c.minis.map(([file, name, txt], i) => `<figure class="mini3d" data-i="${i}"><div class="mstage">${has3D ? `<canvas aria-label="Modelo 3D de ${(window.HK && HK.esc) ? HK.esc(name) : name}"></canvas>` : ""}<span class="mload">Cargando 3D…</span></div>
       <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small></figcaption>
