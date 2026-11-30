@@ -165,12 +165,16 @@
     if (m.kind === "glb") {
       new THREE.GLTFLoader().load(url(m.path), g => resolve(g.scene), onP, () => reject(new Error("No se pudo cargar " + m.name)));
     } else {
-      new THREE.STLLoader().load(url(m.path), geo => {
+      const done = geo => {
         geo.computeVertexNormals();
         const mesh = new THREE.Mesh(geo, mat());
         mesh.rotation.x = -Math.PI / 2;           // el STL viene con Z hacia arriba
         const g = new THREE.Group(); g.add(mesh); resolve(g);
-      }, onP, () => reject(new Error("No se pudo cargar " + m.name)));
+      };
+      if (/\.gz$/.test(m.path)) {                // STL comprimido en gzip
+        fetch(url(m.path)).then(r => { if (!r.ok) throw 0; return new Response(r.body.pipeThrough(new DecompressionStream("gzip"))).arrayBuffer(); })
+          .then(buf => done(new THREE.STLLoader().parse(buf))).catch(() => reject(new Error("No se pudo cargar " + m.name)));
+      } else new THREE.STLLoader().load(url(m.path), done, onP, () => reject(new Error("No se pudo cargar " + m.name)));
     }
   });
 

@@ -438,7 +438,7 @@
         <div class="hrow"><b>Visor 3D</b>${q.client_decision === "aprobado" ? '<span class="st">✔ El cliente lo ha aprobado</span>' : q.client_decision === "cambios" ? '<span class="st warn">✎ El cliente pide cambios</span>' : ""}</div>
         ${ms.map(m => `<div style="display:flex;gap:8px;align-items:center"><input class="adm-mini" data-mname="${m.id}" value="${esc(m.name)}" aria-label="Nombre de la pieza"><span class="soft" style="font-size:.8rem">${m.kind.toUpperCase()}</span><button class="btn line small" type="button" data-qdel="${m.id}" data-path="${esc(m.path)}">Quitar</button></div>`).join("")}
         <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="file" data-qfile accept=".stl,.glb" multiple style="flex:1;min-width:180px"><button class="btn small" type="button" data-qup="${q.id}">Subir piezas</button></div>
-        <p class="soft" style="margin:0;font-size:.82rem">Sube STL o GLB (máx. 45 MB cada uno). Una pieza por archivo, p. ej. «Figura» y «Peana»: el cliente podrá ocultarlas por separado.</p>
+        <p class="soft" style="margin:0;font-size:.82rem">Sube STL o GLB. Los STL se comprimen solos (hasta ~400 MB de original); los GLB, máx. 48 MB. Una pieza por archivo, p. ej. «Figura» y «Peana»: el cliente podrá ocultarlas por separado.</p>
         ${ms.length ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="adm-mini" readonly value="${esc(link)}" style="flex:1;min-width:200px"><button class="btn line small" type="button" data-qcopy="${esc(link)}">Copiar enlace</button><a class="btn line small" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>` : ""}
         ${fb.length ? `<div style="display:grid;gap:6px">${fb.slice(0, 4).map(f => `<p style="margin:0;font-size:.88rem"><b>${f.kind === "aprobado" ? "✔ Aprobado" : "✎ Cambios"}</b> <span class="soft">· ${fecha(f.created_at)}</span>${f.message ? "<br>" + esc(f.message) : ""}</p>`).join("")}</div>` : ""}
         <span class="acc-note" data-vnote></span>
@@ -503,10 +503,16 @@
       for (const f of files) {
         const ext = (f.name.split(".").pop() || "").toLowerCase();
         if (!["stl", "glb"].includes(ext)) throw new Error(`"${f.name}" no es STL ni GLB.`);
-        if (f.size > 45 * 1024 * 1024) throw new Error(`"${f.name}" pesa más de 45 MB.`);
-        vnote(up, `Subiendo ${f.name}…`, true);
-        const path = `${up.dataset.qup}/${crypto.randomUUID()}.${ext}`;
-        const u = await db.storage.from("encargos").upload(path, f, {contentType: ext === "glb" ? "model/gltf-binary" : "application/octet-stream", cacheControl: "31536000"});
+        if (f.size > 400 * 1024 * 1024) throw new Error(`"${f.name}" pesa más de 400 MB. Simplifícalo antes de subirlo.`);
+        vnote(up, `Preparando ${f.name}…`, true);
+        let body = f, ctype = "model/gltf-binary", path = `${up.dataset.qup}/${crypto.randomUUID()}.${ext}`;
+        if (ext === "stl") {   // los STL se comprimen: pesan ~3 veces menos y caben en el límite de 50 MB
+          body = await new Response(f.stream().pipeThrough(new CompressionStream("gzip"))).blob();
+          ctype = "application/gzip"; path += ".gz";
+        }
+        if (body.size > 48 * 1024 * 1024) throw new Error(`"${f.name}" pesa ${Math.round(body.size / 1048576)} MB ya comprimido y el límite es 48 MB. Simplifícalo (menos triángulos) antes de subirlo.`);
+        vnote(up, `Subiendo ${f.name} (${Math.round(body.size / 1048576)} MB)…`, true);
+        const u = await db.storage.from("encargos").upload(path, body, {contentType: ctype, cacheControl: "31536000"});
         if (u.error) throw u.error;
         const ins = await db.from("request_models").insert({request_id: up.dataset.qup, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Pieza", path, kind: ext, sort: order++});
         if (ins.error) throw ins.error;
