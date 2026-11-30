@@ -375,3 +375,5 @@ dialog.dlg3d::backdrop{background:rgba(0,0,0,.55)}
 .mstage.mbig{aspect-ratio:auto;height:min(68vh,620px)}
 .mstage.mbig canvas{touch-action:none}
 .mbz{display:flex;gap:6px}
+
+details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-marker{display:none}.qc{display:inline-block;transition:transform .15s}details[open]>summary .qc{transform:rotate(90deg)}details.hcard>summary~*{margin-top:10px}
