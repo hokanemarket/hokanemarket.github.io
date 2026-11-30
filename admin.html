@@ -408,6 +408,28 @@
   async function loadRequests() {
     const {data, error} = await db.from("custom_requests").select("*").order("created_at", {ascending: false}).limit(200);
     if (error) { $("qList").innerHTML = `<p class="acc-note err">${esc(error.message)}</p>`; return; }
+    const ids = data.map(q => q.id);
+    const [mm, ff] = ids.length ? await Promise.all([
+      db.from("request_models").select("*").in("request_id", ids).order("sort").order("created_at"),
+      db.from("request_feedback").select("*").in("request_id", ids).order("created_at", {ascending: false})
+    ]) : [{data: []}, {data: []}];
+    const vOK = !mm.error;
+    const modelsOf = id => (mm.data || []).filter(m => m.request_id === id);
+    const feedOf = id => (ff.data || []).filter(f => f.request_id === id);
+    const viewer = q => {
+      if (!vOK) return `<p class="soft" style="margin:12px 0 0;font-size:.85rem">Visor 3D desactivado: ejecuta <b>6_visor.sql</b> en Supabase para activarlo.</p>`;
+      const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "ver.html?t=" + q.view_token;
+      const ms = modelsOf(q.id), fb = feedOf(q.id);
+      return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px">
+        <div class="hrow"><b>Visor 3D</b>${q.client_decision === "aprobado" ? '<span class="st">✔ El cliente lo ha aprobado</span>' : q.client_decision === "cambios" ? '<span class="st warn">✎ El cliente pide cambios</span>' : ""}</div>
+        ${ms.map(m => `<div style="display:flex;gap:8px;align-items:center"><input class="adm-mini" data-mname="${m.id}" value="${esc(m.name)}" aria-label="Nombre de la pieza"><span class="soft" style="font-size:.8rem">${m.kind.toUpperCase()}</span><button class="btn line small" type="button" data-qdel="${m.id}" data-path="${esc(m.path)}">Quitar</button></div>`).join("")}
+        <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input type="file" data-qfile accept=".stl,.glb" multiple style="flex:1;min-width:180px"><button class="btn small" type="button" data-qup="${q.id}">Subir piezas</button></div>
+        <p class="soft" style="margin:0;font-size:.82rem">Sube STL o GLB (máx. 45 MB cada uno). Una pieza por archivo, p. ej. «Figura» y «Peana»: el cliente podrá ocultarlas por separado.</p>
+        ${ms.length ? `<div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap"><input class="adm-mini" readonly value="${esc(link)}" style="flex:1;min-width:200px"><button class="btn line small" type="button" data-qcopy="${esc(link)}">Copiar enlace</button><a class="btn line small" href="${esc(link)}" target="_blank" rel="noopener">Abrir</a></div>` : ""}
+        ${fb.length ? `<div style="display:grid;gap:6px">${fb.slice(0, 4).map(f => `<p style="margin:0;font-size:.88rem"><b>${f.kind === "aprobado" ? "✔ Aprobado" : "✎ Cambios"}</b> <span class="soft">· ${fecha(f.created_at)}</span>${f.message ? "<br>" + esc(f.message) : ""}</p>`).join("")}</div>` : ""}
+        <span class="acc-note" data-vnote></span>
+      </div>`;
+    };
     $("qList").innerHTML = data.map(q => `<div class="hcard" data-qid="${q.id}">
         <div class="hrow"><b>Encargo nº ${q.number}</b><span class="st">${esc((QST.find(x => x[0] === q.status) || [, q.status])[1])}</span><span class="soft">${fecha(q.created_at)} · ${esc(q.email)} · ${q.kind === "mini" ? "Mini a medida" : "Figura grande"}</span></div>
         ${q.summary ? `<p style="margin:8px 0 0"><b>${esc(q.summary)}</b></p>` : ""}<p class="soft" style="margin:4px 0 0;white-space:pre-line">${esc(q.details)}</p>
@@ -416,6 +438,7 @@
           <label>Presupuesto (€)<input class="adm-mini" type="number" min="0" step="0.01" data-f="quote" value="${q.quote ?? ""}"></label>
         </div>
         <label style="display:grid;gap:6px;margin-top:10px;font-weight:600">Mensaje para el cliente (lo ve en su cuenta)<input class="adm-mini" data-f="admin_note" value="${esc(q.admin_note)}"></label>
+        ${viewer(q)}
         <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn small" type="button" data-qsave="${q.id}">Guardar</button><a class="btn line small" href="mailto:${esc(q.email)}?subject=${encodeURIComponent("Tu encargo nº " + q.number + " · Hokane")}">Escribirle</a><span class="acc-note"></span></div>
       </div>`).join("") || '<p class="soft">No hay encargos.</p>';
     counts();
@@ -427,6 +450,45 @@
     row.quote = row.quote === "" ? null : Number(row.quote);
     const {error} = await db.from("custom_requests").update(row).eq("id", b.dataset.qsave);
     note(nt, error ? error.message : "Guardado. El cliente ya lo ve en su cuenta.", !error); if (!error) counts();
+  });
+
+  /* Visor 3D de encargos: subir / quitar piezas, copiar enlace, renombrar */
+  const vnote = (el, msg, ok) => { const n = el.closest("[data-qid]").querySelector("[data-vnote]"); note(n, msg, ok); };
+  $("qList").addEventListener("click", async e => {
+    const up = e.target.closest("[data-qup]"), del = e.target.closest("[data-qdel]"), cp = e.target.closest("[data-qcopy]");
+    if (cp) { try { await navigator.clipboard.writeText(cp.dataset.qcopy); vnote(cp, "Enlace copiado. Mándaselo al cliente.", true); } catch { vnote(cp, "No se pudo copiar; selecciónalo a mano.", false); } return; }
+    if (del) {
+      if (!confirm("¿Quitar esta pieza del visor?")) return;
+      del.disabled = true;
+      await db.storage.from("encargos").remove([del.dataset.path]);
+      const {error} = await db.from("request_models").delete().eq("id", del.dataset.qdel);
+      if (error) { del.disabled = false; return vnote(del, error.message, false); }
+      return loadRequests();
+    }
+    if (!up) return;
+    const card = up.closest("[data-qid]"), files = [...card.querySelector("[data-qfile]").files];
+    if (!files.length) return vnote(up, "Elige uno o más archivos STL o GLB.", false);
+    up.disabled = true;
+    try {
+      let order = card.querySelectorAll("[data-mname]").length;
+      for (const f of files) {
+        const ext = (f.name.split(".").pop() || "").toLowerCase();
+        if (!["stl", "glb"].includes(ext)) throw new Error(`"${f.name}" no es STL ni GLB.`);
+        if (f.size > 45 * 1024 * 1024) throw new Error(`"${f.name}" pesa más de 45 MB.`);
+        vnote(up, `Subiendo ${f.name}…`, true);
+        const path = `${up.dataset.qup}/${crypto.randomUUID()}.${ext}`;
+        const u = await db.storage.from("encargos").upload(path, f, {contentType: ext === "glb" ? "model/gltf-binary" : "application/octet-stream", cacheControl: "31536000"});
+        if (u.error) throw u.error;
+        const ins = await db.from("request_models").insert({request_id: up.dataset.qup, name: f.name.replace(/\.[^.]+$/, "").slice(0, 60) || "Pieza", path, kind: ext, sort: order++});
+        if (ins.error) throw ins.error;
+      }
+      await loadRequests();
+    } catch (err) { up.disabled = false; vnote(up, err.message || String(err), false); }
+  });
+  $("qList").addEventListener("change", async e => {
+    const n = e.target.closest("[data-mname]"); if (!n) return;
+    const {error} = await db.from("request_models").update({name: n.value.trim().slice(0, 60) || "Pieza"}).eq("id", n.dataset.mname);
+    vnote(n, error ? error.message : "Nombre guardado.", !error);
   });
 
   /* ---------- Minis 3D ---------- */

@@ -1,0 +1,202 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Tu encargo en 3D · Hokane</title>
+<meta name="description" content="Mira en 3D cómo quedará tu encargo y dinos si te gusta.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<meta name="theme-color" content="#16171a">
+<meta name="robots" content="noindex, nofollow">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=8">
+<style>
+.vw-grid{display:grid;grid-template-columns:minmax(0,1fr) 340px;gap:22px;align-items:start}
+.vw-stage{position:relative;background:radial-gradient(120% 100% at 50% 20%,var(--stone),var(--paper));border:1px solid var(--line);border-radius:22px;overflow:hidden;aspect-ratio:4/3;min-height:340px}
+.vw-stage canvas{display:block;width:100%;height:100%;touch-action:none;cursor:grab}
+.vw-stage canvas:active{cursor:grabbing}
+.vw-load{position:absolute;inset:0;display:grid;place-content:center;gap:10px;text-align:center;color:var(--soft);font-weight:600;pointer-events:none}
+.vw-bar{width:200px;height:6px;border-radius:99px;background:var(--line);overflow:hidden;margin:0 auto}
+.vw-bar i{display:block;height:100%;width:0;background:var(--accent);transition:width .2s}
+.vw-hint{position:absolute;left:14px;bottom:12px;font-size:.78rem;color:var(--soft);background:color-mix(in srgb,var(--paper) 80%,transparent);padding:4px 10px;border-radius:99px;pointer-events:none}
+.vw-side{display:grid;gap:14px}
+.vw-card{background:var(--paper);border:1px solid var(--line);border-radius:20px;padding:18px;display:grid;gap:12px}
+.vw-card h2{font-size:1.05rem;margin:0}
+.vw-parts{display:grid;gap:8px}
+.vw-parts label{display:flex;gap:10px;align-items:center;font-weight:600;cursor:pointer}
+.vw-parts input{width:18px;height:18px;flex:none}
+.vw-tools{display:flex;gap:8px;flex-wrap:wrap}
+.vw-card textarea{font:inherit;padding:11px 12px;border-radius:10px;border:1px solid var(--line);background:var(--bg);color:inherit;width:100%;min-height:90px;resize:vertical}
+.vw-res{padding:12px 14px;border-radius:12px;font-weight:600;font-size:.92rem}
+.vw-res.ok{background:color-mix(in srgb,#2e8b57 16%,var(--paper));color:var(--ink)}
+.vw-res.ch{background:color-mix(in srgb,var(--accent) 14%,var(--paper))}
+.vw-err{color:var(--accent);font-weight:600;font-size:.9rem;min-height:1.2em}
+@media(max-width:900px){.vw-grid{grid-template-columns:1fr}.vw-stage{aspect-ratio:1/1}}
+</style>
+</head>
+<body data-page="ver">
+<header id="site-header"></header>
+<main>
+  <div class="page-head"><div class="wrap">
+    <h1 id="vTitle">Tu encargo en 3D</h1>
+    <p id="vSub">Gira la figura con el dedo o el ratón y dinos si te gusta.</p>
+  </div></div>
+  <section style="padding-top:36px">
+    <div class="wrap">
+      <p class="soft" id="vLoading">Cargando…</p>
+      <p class="notice" id="vBad" hidden>Este enlace no es válido o ha caducado. Escríbenos a hokanemarket@gmail.com y te mandamos uno nuevo.</p>
+      <p class="notice" id="vEmpty" hidden>Todavía no hemos subido el modelo 3D de tu encargo. En cuanto esté listo te avisamos por correo.</p>
+
+      <div class="vw-grid" id="vMain" hidden>
+        <div class="vw-stage" id="vStage">
+          <div class="vw-load" id="vProg"><span id="vProgTxt">Cargando el modelo…</span><div class="vw-bar"><i id="vBar"></i></div></div>
+          <div class="vw-hint">Arrastra para girar · rueda o pellizco para acercar</div>
+        </div>
+        <aside class="vw-side">
+          <div class="vw-card">
+            <h2>Piezas</h2>
+            <div class="vw-parts" id="vParts"></div>
+            <p class="soft" id="vDims" style="margin:0;font-size:.88rem"></p>
+            <div class="vw-tools">
+              <button class="btn line small" type="button" id="vReset">Reiniciar vista</button>
+              <button class="btn line small" type="button" id="vSpin">Pausar giro</button>
+            </div>
+          </div>
+          <div class="vw-card" id="vNoteCard" hidden><h2>Mensaje de Hokane</h2><p id="vNote" style="margin:0;white-space:pre-line"></p></div>
+          <div class="vw-card" id="vAnswer">
+            <h2>¿Qué te parece?</h2>
+            <div class="vw-res" id="vRes" hidden></div>
+            <textarea id="vMsg" placeholder="Si quieres cambios, cuéntanos cuáles (tamaño, postura, detalles…)"></textarea>
+            <div class="vw-tools">
+              <button class="btn small" type="button" id="vOk">Me gusta, adelante</button>
+              <button class="btn line small" type="button" id="vChg">Pedir cambios</button>
+            </div>
+            <div class="vw-err" id="vErr" role="alert"></div>
+          </div>
+        </aside>
+      </div>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/controls/OrbitControls.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/STLLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="assets/app.js?v=11"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const token = new URLSearchParams(location.search).get("t") || "";
+  const done = id => { ["vLoading", "vBad", "vEmpty", "vMain"].forEach(k => $(k).hidden = k !== id); };
+  if (!/^[0-9a-f-]{36}$/i.test(token)) return done("vBad");
+
+  let db, info;
+  try {
+    await HK.whenSupa();
+    db = await HK.client();
+    const r = await db.rpc("get_request_view", {p_token: token});
+    if (r.error) throw r.error;
+    info = r.data;
+  } catch (e) { return done("vBad"); }
+  if (!info) return done("vBad");
+
+  $("vTitle").textContent = "Encargo nº " + info.number + (info.summary ? " · " + info.summary : "");
+  if (!info.models || !info.models.length) return done("vEmpty");
+  done("vMain");
+  if (info.admin_note) { $("vNote").textContent = info.admin_note; $("vNoteCard").hidden = false; }
+
+  /* ---------- Respuesta del cliente ---------- */
+  const closed = ["cancelado", "enviado"].includes(info.status);
+  const showRes = (kind, msg) => {
+    const el = $("vRes"); el.hidden = false;
+    el.className = "vw-res " + (kind === "aprobado" ? "ok" : "ch");
+    el.textContent = kind === "aprobado" ? "Has dado el visto bueno. Gracias, lo preparamos." : "Hemos recibido tus cambios" + (msg ? ": «" + msg + "»" : "") + ". Te escribimos con una nueva versión.";
+  };
+  if (info.decision) showRes(info.decision, info.message);
+  if (closed) { $("vAnswer").hidden = true; }
+  const send = async kind => {
+    $("vErr").textContent = "";
+    const msg = $("vMsg").value.trim();
+    if (kind === "cambios" && msg.length < 3) { $("vErr").textContent = "Cuéntanos qué quieres cambiar."; return; }
+    $("vOk").disabled = $("vChg").disabled = true;
+    const r = await db.rpc("send_request_feedback", {p_token: token, p_kind: kind, p_message: msg});
+    $("vOk").disabled = $("vChg").disabled = false;
+    if (r.error) { $("vErr").textContent = r.error.message; return; }
+    showRes(kind, msg); if (kind === "aprobado") $("vMsg").value = "";
+  };
+  $("vOk").onclick = () => send("aprobado");
+  $("vChg").onclick = () => send("cambios");
+
+  /* ---------- Visor 3D ---------- */
+  const stage = $("vStage");
+  const renderer = new THREE.WebGLRenderer({antialias: true, alpha: true});
+  renderer.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
+  renderer.outputEncoding = THREE.sRGBEncoding;
+  stage.insertBefore(renderer.domElement, stage.firstChild);
+  const scene = new THREE.Scene();
+  const camera = new THREE.PerspectiveCamera(35, 1, 0.1, 5000);
+  scene.add(new THREE.HemisphereLight(0xffffff, 0x444450, 0.45));
+  const key = new THREE.DirectionalLight(0xffffff, 0.75); key.position.set(3, 5, 4); scene.add(key);
+  const fill = new THREE.DirectionalLight(0xbfd0ff, 0.25); fill.position.set(-4, 2, -3); scene.add(fill);
+  const controls = new THREE.OrbitControls(camera, renderer.domElement);
+  controls.enableDamping = true; controls.autoRotate = true; controls.autoRotateSpeed = 1.4;
+  controls.addEventListener("start", () => { controls.autoRotate = false; $("vSpin").textContent = "Girar solo"; });
+  const group = new THREE.Group(); scene.add(group);
+  const mat = () => new THREE.MeshStandardMaterial({color: 0x8c9096, roughness: 0.6, metalness: 0.05});
+
+  const size = () => {
+    const w = stage.clientWidth, h = stage.clientHeight;
+    renderer.setSize(w, h, false); camera.aspect = w / h; camera.updateProjectionMatrix();
+  };
+  addEventListener("resize", size); size();
+
+  const url = p => db.storage.from("encargos").getPublicUrl(p).data.publicUrl;
+  const loaded = new Array(info.models.length).fill(0), totals = new Array(info.models.length).fill(0);
+  const progress = () => {
+    const t = totals.reduce((a, b) => a + b, 0), l = loaded.reduce((a, b) => a + b, 0);
+    if (t) $("vBar").style.width = Math.min(99, Math.round(l / t * 100)) + "%";
+  };
+  const loadOne = (m, i) => new Promise((resolve, reject) => {
+    const onP = e => { if (e.lengthComputable) { loaded[i] = e.loaded; totals[i] = e.total; progress(); } };
+    if (m.kind === "glb") {
+      new THREE.GLTFLoader().load(url(m.path), g => resolve(g.scene), onP, () => reject(new Error("No se pudo cargar " + m.name)));
+    } else {
+      new THREE.STLLoader().load(url(m.path), geo => {
+        geo.computeVertexNormals();
+        const mesh = new THREE.Mesh(geo, mat());
+        mesh.rotation.x = -Math.PI / 2;           // el STL viene con Z hacia arriba
+        const g = new THREE.Group(); g.add(mesh); resolve(g);
+      }, onP, () => reject(new Error("No se pudo cargar " + m.name)));
+    }
+  });
+
+  let objs = [];
+  try { objs = await Promise.all(info.models.map(loadOne)); }
+  catch (e) { $("vProgTxt").textContent = e.message; $("vBar").style.display = "none"; return; }
+  objs.forEach(o => group.add(o));
+
+  // Centrar sobre el suelo y encuadrar
+  const box = new THREE.Box3().setFromObject(group);
+  const c = box.getCenter(new THREE.Vector3()), s = box.getSize(new THREE.Vector3());
+  group.position.sub(new THREE.Vector3(c.x, box.min.y, c.z));
+  const r = Math.max(s.x, s.y, s.z) || 1;
+  const home = () => { camera.position.set(r * 1.5, r * 0.9, r * 1.9); controls.target.set(0, s.y / 2, 0); controls.update(); };
+  camera.near = r / 100; camera.far = r * 50; camera.updateProjectionMatrix(); home();
+  const grid = new THREE.GridHelper(r * 2.2, 22, 0x888888, 0x555555); grid.material.opacity = 0.28; grid.material.transparent = true; scene.add(grid);
+  if (info.models.every(m => m.kind === "stl")) $("vDims").textContent = "Tamaño aproximado: " + Math.round(s.x) + " × " + Math.round(s.z) + " × " + Math.round(s.y) + " mm (ancho × fondo × alto).";
+  $("vProg").style.display = "none";
+
+  $("vParts").innerHTML = info.models.map((m, i) => `<label><input type="checkbox" data-i="${i}" checked> ${HK.esc(m.name)}</label>`).join("");
+  $("vParts").onchange = e => { const i = e.target.dataset.i; if (i != null) objs[i].visible = e.target.checked; };
+  $("vReset").onclick = home;
+  $("vSpin").onclick = () => { controls.autoRotate = !controls.autoRotate; $("vSpin").textContent = controls.autoRotate ? "Pausar giro" : "Girar solo"; };
+
+  (function loop() { requestAnimationFrame(loop); controls.update(); renderer.render(scene, camera); })();
+})();
+</script>
+</body>
+</html>
