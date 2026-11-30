@@ -57,7 +57,14 @@
         </label>
         <div id="nThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
         <label>Tu nombre<input type="text" id="nName" maxlength="80" autocomplete="name"></label>
-        <label>Ciudad y código postal para el envío<input type="text" id="nCity" maxlength="120" autocomplete="postal-code"></label>
+        <h3 style="margin:6px 0 0;font-size:1.05rem">¿Dónde te la enviamos?</h3>
+        <label>Calle y número<input type="text" id="nStreet" maxlength="70" autocomplete="address-line1" placeholder="Calle Mayor 12"></label>
+        <label>Piso, puerta, escalera… (opcional)<input type="text" id="nFlat" maxlength="25" autocomplete="address-line2" placeholder="3º C"></label>
+        <div style="display:grid;grid-template-columns:140px 1fr;gap:12px">
+          <label>Código postal<input type="text" id="nZip" inputmode="numeric" maxlength="5" autocomplete="postal-code" placeholder="28981"></label>
+          <label>Población<input type="text" id="nTown" maxlength="40" autocomplete="address-level2" placeholder="Parla"></label>
+        </div>
+        <label>Provincia<select id="nProv"><option value="">Elige o escribe el código postal…</option></select></label>
         <p class="soft" style="font-size:.88rem;margin:0">Los encargos se envían a casa; no hacemos entregas en mano.</p>
         <button class="btn" type="submit" id="nGo">Enviar encargo</button>
         <div class="acc-note" id="nNote" role="status"></div>
@@ -73,6 +80,12 @@
   const P = [[30, 60], [55, 120], [90, 190], [null, null]];
   const price = () => { const p = P[$("nSize").value][$("nPaint").value]; $("nPrice").textContent = p ? "desde " + p + " €" : "a presupuesto"; };
   $("nSize").onchange = $("nPaint").onchange = price;
+  const PROV = "Álava,Albacete,Alicante,Almería,Ávila,Badajoz,Illes Balears,Barcelona,Burgos,Cáceres,Cádiz,Castellón,Ciudad Real,Córdoba,A Coruña,Cuenca,Girona,Granada,Guadalajara,Gipuzkoa,Huelva,Huesca,Jaén,León,Lleida,La Rioja,Lugo,Madrid,Málaga,Murcia,Navarra,Ourense,Asturias,Palencia,Las Palmas,Pontevedra,Salamanca,Santa Cruz de Tenerife,Cantabria,Segovia,Sevilla,Soria,Tarragona,Teruel,Toledo,Valencia,Valladolid,Bizkaia,Zamora,Zaragoza,Ceuta,Melilla".split(",");
+  $("nProv").innerHTML += PROV.map((n, i) => `<option value="${n}" data-c="${String(i + 1).padStart(2, "0")}">${n}</option>`).join("");
+  $("nZip").addEventListener("input", () => {
+    $("nZip").value = $("nZip").value.replace(/\D/g, "").slice(0, 5);
+    if ($("nZip").value.length >= 2) { const o = [...$("nProv").options].find(x => x.dataset.c === $("nZip").value.slice(0, 2)); if (o) $("nProv").value = o.value; }
+  });
   const note = (t, ok) => { $("nNote").textContent = t; $("nNote").className = "acc-note " + (ok ? "ok" : "err"); };
   let files = [];
   $("nFiles").onchange = () => {
@@ -92,10 +105,14 @@
   if (me && me.full_name) $("nName").value = me.full_name;
   $("nForm").addEventListener("submit", async e => {
     e.preventDefault();
-    const idea = $("nIdea").value.trim(), name = $("nName").value.trim(), city = $("nCity").value.trim();
+    const idea = $("nIdea").value.trim(), name = $("nName").value.trim(), street = $("nStreet").value.trim(), flat = $("nFlat").value.trim(), zip = $("nZip").value.trim(), town = $("nTown").value.trim(), prov = $("nProv").value;
+    const city = [street, flat, zip + " " + town, prov ? "(" + prov + ")" : ""].filter(Boolean).join(", ");
     if (idea.length < 10) return note("Cuéntanos un poco más de tu idea (mínimo 10 letras).");
     if (name.length < 2) return note("Pon tu nombre.");
-    if (city.length < 3) return note("Pon tu ciudad y código postal.");
+    if (street.length < 4) return note("Pon tu calle y número.");
+    if (!/^\d{5}$/.test(zip)) return note("El código postal tiene 5 números.");
+    if (town.length < 2) return note("Pon tu población.");
+    if (!prov) return note("Elige tu provincia.");
     for (const f of files) if (f.size > 5 * 1024 * 1024) return note("La foto «" + f.name + "» pesa más de 5 MB.");
     $("nGo").disabled = true; note("Enviando…", true);
     try {
