@@ -37,7 +37,26 @@
       ["ballestero", "Esqueleto ballestero", "Apunta desde la segunda fila. Nunca parpadea."]
      ]}
   ];
-  CATS.push({id: "monstruos", name: "Monstruos y jefes", desc: "Dragones, trolls y jefes finales para tus partidas.", scale: "32 mm", minis: []});
+  CATS.push({id: "acorazados", name: "Vanguardia acorazada", desc: "Guerreros con armadura pesada: soldado, artillero, veterano y capitán.", scale: "32 mm", dir: "modelos/acorazados/", v: 1, fit: 40,
+   minis: [
+    ["soldado", "Soldado acorazado", "Capa raída, hoja al cinto y armadura de placas."],
+    ["artillero", "Artillero", "Armadura maciza con cañón de mano y mochila de munición."],
+    ["veterano", "Veterano de la antorcha", "Hombrera con adornos, maza y antorcha encendida."],
+    ["capitan", "Capitán", "Espada dentada en alto y capa al viento."]
+   ]});
+  CATS.push({id: "cripta", name: "Señores de la cripta", desc: "Los jefes de un ejército no muerto: rey, autómata y guardianes de huesos.", scale: "32 mm", dir: "modelos/cripta/", v: 1, fit: 40,
+   minis: [
+    ["rey", "Rey esqueleto", "Corona, túnica andrajosa y bastón con farol."],
+    ["automata", "Autómata de la cripta", "Coloso mecánico con cadenas, faroles y maza."],
+    ["guardian", "Guardián de huesos", "Alabarda, yelmo y un farol que nunca se apaga."],
+    ["osario", "Osario", "Bestia de huesos encorvada, con velas sobre el lomo."]
+   ]});
+  CATS.push({id: "monstruos", name: "Monstruos y jefes", desc: "Dragones, ogros y jefes finales para tus partidas.", scale: "32 mm", dir: "modelos/monstruos/", v: 1, fit: 52,
+   minis: [
+    ["dragon", "Dragón", "Alas extendidas y cola enroscada. Pieza de vitrina."],
+    ["dragon_jefe", "Dragón alzado", "Se yergue sobre su peana, listo para rugir."],
+    ["ogro", "Ogro bruto", "Músculo, mala leche y una maza enorme."]
+   ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
   function mergeDb() {
@@ -136,7 +155,7 @@
       ${pk ? `<div class="mpickbar" id="pickBar"><span id="pickTxt" class="soft">${esc(pk.hint)}</span><span class="mpb-acts"><button type="button" class="btn line small" id="pickClear" hidden>Quitar selección</button><button type="button" class="btn small" id="pickAdd" disabled>Añadir al carrito</button></span></div>` : ""}`;
     sel = []; cur = c; paintPick();
     if (has3D) gal.querySelectorAll("canvas").forEach((cv, i) => { const m = c.minis[i];
-      viewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40) : viewer(cv, c.dir + m[0] + ".glb?v=" + (c.v || 1))); });
+      viewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40) : viewer(cv, c.dir + m[0] + ".glb?v=" + (c.v || 1), c.fit)); });
     if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     if (scroll) gal.scrollIntoView({behavior: REDUCE ? "auto" : "smooth", block: "start"});
   }
@@ -210,7 +229,7 @@
     d.querySelector("#mbStage").innerHTML = `<div class="mstage mbig"><canvas aria-label="Modelo 3D de ${esc(m[1])} en grande"></canvas><span class="mload">Cargando 3D…</span></div>`;
     d.showModal();
     const cv = d.querySelector("#mbStage canvas");
-    bigV = m[3] ? viewer(cv, m[0], cur.id === "monstruos" ? 52 : 40, true) : viewer(cv, cur.dir + m[0] + ".glb?v=" + (cur.v || 1), undefined, true);
+    bigV = m[3] ? viewer(cv, m[0], cur.id === "monstruos" ? 52 : 40, true) : viewer(cv, cur.dir + m[0] + ".glb?v=" + (cur.v || 1), cur.fit, true);
   }
 
   catsEl.addEventListener("click", e => { const b = e.target.closest(".mcat"); if (b && !b.disabled) open(b.dataset.cat, true); });
