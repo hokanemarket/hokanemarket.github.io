@@ -37,25 +37,25 @@
       ["ballestero", "Esqueleto ballestero", "Apunta desde la segunda fila. Nunca parpadea."]
      ]}
   ];
-  CATS.push({id: "acorazados", name: "Vanguardia acorazada", desc: "Guerreros con armadura pesada: soldado, artillero, veterano y capitán.", scale: "32 mm", dir: "modelos/acorazados/", v: 1, fit: 40,
+  CATS.push({id: "acorazados", name: "La Legión de Ceniza", desc: "Zelotes acorazados de capa quemada y respirador de fuelle. Tropa, comandante, lanzallamas y su santo.", scale: "32 mm", dir: "modelos/acorazados/", v: 1, hd: true, fit: 40,
    minis: [
-    ["soldado", "Soldado acorazado", "Capa raída, hoja al cinto y armadura de placas."],
-    ["artillero", "Artillero", "Armadura maciza con cañón de mano y mochila de munición."],
-    ["veterano", "Veterano de la antorcha", "Hombrera con adornos, maza y antorcha encendida."],
-    ["capitan", "Capitán", "Espada dentada en alto y capa al viento."]
+    ["soldado", "Zelote de Ceniza", "Tropa. Capa quemada por los bordes, hoja al cinto y casco cerrado."],
+    ["capitan", "Comandante de Ceniza", "Líder. Espada dentada en alto y capa al viento."],
+    ["artillero", "Lanzallamas de Ceniza", "Arma pesada. Armadura maciza, tanques de combustible y mangueras."],
+    ["veterano", "El Santo de Ceniza", "Jefe. Sacerdote de guerra con horno a la espalda, maza y antorcha."]
    ]});
-  CATS.push({id: "cripta", name: "Señores de la cripta", desc: "Los jefes de un ejército no muerto: rey, autómata y guardianes de huesos.", scale: "32 mm", dir: "modelos/cripta/", v: 1, fit: 40,
+  CATS.push({id: "cripta", name: "La Cofradía del Hueso Hueco", desc: "Huesos reales unidos con latón y relojería, con una vela viva dentro. Tropa, abad, asedio y jefe.", scale: "32 mm", dir: "modelos/cripta/", v: 1, hd: true, fit: 40,
    minis: [
-    ["rey", "Rey esqueleto", "Corona, túnica andrajosa y bastón con farol."],
-    ["automata", "Autómata de la cripta", "Coloso mecánico con cadenas, faroles y maza."],
-    ["guardian", "Guardián de huesos", "Alabarda, yelmo y un farol que nunca se apaga."],
-    ["osario", "Osario", "Bestia de huesos encorvada, con velas sobre el lomo."]
+    ["guardian", "Revenante de la Cofradía", "Tropa. Esqueleto de relojería con alabarda y un farol que nunca se apaga."],
+    ["rey", "Abad de la Cofradía", "Líder. Túnica andrajosa, corona y bastón con farol."],
+    ["osario", "Autómata de asedio", "Arma pesada. Gigante encorvado de huesos con velas sobre el lomo."],
+    ["automata", "El Osario de Relojería", "Jefe. Catedral de huesos y latón con cadenas, faroles y maza."]
    ]});
-  CATS.push({id: "monstruos", name: "Monstruos y jefes", desc: "Dragones, ogros y jefes finales para tus partidas.", scale: "32 mm", dir: "modelos/monstruos/", v: 1, fit: 52,
+  CATS.push({id: "monstruos", name: "Monstruos y jefes", desc: "Dragones, ogros y jefes finales para tus partidas.", scale: "32 mm", dir: "modelos/monstruos/", v: 1, hd: true, fit: 52,
    minis: [
-    ["dragon", "Dragón", "Alas extendidas y cola enroscada. Pieza de vitrina."],
-    ["dragon_jefe", "Dragón alzado", "Se yergue sobre su peana, listo para rugir."],
-    ["ogro", "Ogro bruto", "Músculo, mala leche y una maza enorme."]
+    ["dragon_jefe", "El Dragón de Ceniza", "Posado en su roca, cuello erguido, listo para respirar fuego."],
+    ["dragon", "Aullador, dragón de tormenta", "Alas extendidas y cola enroscada. Pieza de vitrina."],
+    ["ogro", "Gorrak Machacahuesos", "Músculo, mala leche y una maza llena de pinchos."]
    ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
@@ -229,7 +229,7 @@
     d.querySelector("#mbStage").innerHTML = `<div class="mstage mbig"><canvas aria-label="Modelo 3D de ${esc(m[1])} en grande"></canvas><span class="mload">Cargando 3D…</span></div>`;
     d.showModal();
     const cv = d.querySelector("#mbStage canvas");
-    bigV = m[3] ? viewer(cv, m[0], cur.id === "monstruos" ? 52 : 40, true) : viewer(cv, cur.dir + m[0] + ".glb?v=" + (cur.v || 1), cur.fit, true);
+    bigV = m[3] ? viewer(cv, m[0], cur.id === "monstruos" ? 52 : 40, true) : viewer(cv, cur.dir + m[0] + (cur.hd ? "_hd" : "") + ".glb?v=" + (cur.v || 1), cur.fit, true);
   }
 
   catsEl.addEventListener("click", e => { const b = e.target.closest(".mcat"); if (b && !b.disabled) open(b.dataset.cat, true); });
