@@ -1,0 +1,116 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Nuevo encargo · Hokane</title>
+<meta name="description" content="Pide tu figura por encargo.">
+<link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
+<link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
+<link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
+<link rel="canonical" href="https://hokane.es/nuevo-encargo.html">
+<meta name="theme-color" content="#16171a">
+<meta name="robots" content="noindex">
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="Hokane">
+<meta property="og:title" content="Nuevo encargo · Hokane">
+<meta property="og:description" content="Pide tu figura por encargo.">
+<meta property="og:url" content="https://hokane.es/nuevo-encargo.html">
+<meta property="og:image" content="https://hokane.es/assets/og.png">
+<meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
+<meta property="og:locale" content="es_ES">
+<meta name="twitter:card" content="summary_large_image">
+<link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=8">
+</head>
+<body data-page="encargos">
+<header id="site-header"></header>
+<main>
+  <div class="page-head"><div class="wrap"><h1>Nuevo encargo</h1><p>Rellena el formulario y lo recibimos al momento. No pagas nada hasta que aceptes el presupuesto.</p></div></div>
+  <section style="padding-top:40px">
+    <div class="wrap narrow">
+      <p class="soft" id="nLoading">Cargando…</p>
+      <div class="acc-card" id="nLogin" hidden>
+        <h2 style="font-size:1.4rem;margin:0">Entra para hacer tu encargo</h2>
+        <p class="soft" style="margin:0">Con tu cuenta podrás ver cómo va tu encargo y hablar con nosotros desde la web.</p>
+        <a class="btn" href="cuenta.html?next=nuevo-encargo.html">Entrar o crear cuenta</a>
+      </div>
+      <form class="acc-card" id="nForm" hidden novalidate>
+        <label>Altura de la figura
+          <select id="nSize">
+            <option value="0">Hasta 15 cm</option>
+            <option value="1" selected>15–25 cm</option>
+            <option value="2">25–35 cm</option>
+            <option value="3">Más de 35 cm (a presupuesto)</option>
+          </select>
+        </label>
+        <label>Acabado
+          <select id="nPaint"><option value="0">Sin pintar</option><option value="1">Pintada a mano</option></select>
+        </label>
+        <div class="notice">Precio orientativo: <b id="nPrice">desde 55 €</b>. El precio final te lo confirmamos antes de empezar.</div>
+        <label>Cuéntanos tu idea
+          <textarea id="nIdea" maxlength="2500" placeholder="Personaje, pose, detalles, colores, para qué la quieres…"></textarea>
+        </label>
+        <label>Fotos o dibujos de referencia (opcional, hasta 5)
+          <input type="file" id="nFiles" accept="image/jpeg,image/png,image/webp" multiple>
+        </label>
+        <div id="nThumbs" style="display:flex;gap:8px;flex-wrap:wrap"></div>
+        <label>Tu nombre<input type="text" id="nName" maxlength="80" autocomplete="name"></label>
+        <label>Ciudad y código postal para el envío<input type="text" id="nCity" maxlength="120" autocomplete="postal-code"></label>
+        <p class="soft" style="font-size:.88rem;margin:0">Los encargos se envían a casa; no hacemos entregas en mano.</p>
+        <button class="btn" type="submit" id="nGo">Enviar encargo</button>
+        <div class="acc-note" id="nNote" role="status"></div>
+      </form>
+    </div>
+  </section>
+</main>
+<footer id="site-footer"></footer>
+<script src="assets/app.js?v=11"></script>
+<script>
+(async () => {
+  const $ = id => document.getElementById(id);
+  const P = [[30, 60], [55, 120], [90, 190], [null, null]];
+  const price = () => { const p = P[$("nSize").value][$("nPaint").value]; $("nPrice").textContent = p ? "desde " + p + " €" : "a presupuesto"; };
+  $("nSize").onchange = $("nPaint").onchange = price;
+  const note = (t, ok) => { $("nNote").textContent = t; $("nNote").className = "acc-note " + (ok ? "ok" : "err"); };
+  let files = [];
+  $("nFiles").onchange = () => {
+    files = [...$("nFiles").files].slice(0, 5);
+    $("nThumbs").innerHTML = "";
+    files.forEach(f => { const i = new Image(); i.src = URL.createObjectURL(f); i.style.cssText = "height:64px;border-radius:8px"; $("nThumbs").appendChild(i); });
+    if ($("nFiles").files.length > 5) note("Solo se envían las 5 primeras fotos.");
+  };
+  await HK.whenSupa(); 
+  if (!HK.ok) { $("nLoading").textContent = "Los encargos online se activan muy pronto. Mientras tanto, escríbenos a " + CONFIG.email + "."; return; }
+  const db = await HK.client();
+  const {data: {session}} = await db.auth.getSession();
+  $("nLoading").hidden = true;
+  if (!session) { $("nLogin").hidden = false; return; }
+  $("nForm").hidden = false;
+  const {data: me} = await db.from("profiles").select("full_name").eq("id", session.user.id).maybeSingle();
+  if (me && me.full_name) $("nName").value = me.full_name;
+  $("nForm").addEventListener("submit", async e => {
+    e.preventDefault();
+    const idea = $("nIdea").value.trim(), name = $("nName").value.trim(), city = $("nCity").value.trim();
+    if (idea.length < 10) return note("Cuéntanos un poco más de tu idea (mínimo 10 letras).");
+    if (name.length < 2) return note("Pon tu nombre.");
+    if (city.length < 3) return note("Pon tu ciudad y código postal.");
+    for (const f of files) if (f.size > 5 * 1024 * 1024) return note("La foto «" + f.name + "» pesa más de 5 MB.");
+    $("nGo").disabled = true; note("Enviando…", true);
+    try {
+      const paths = [];
+      for (const f of files) {
+        const ext = (f.type.split("/")[1] || "jpg").replace("jpeg", "jpg"), path = session.user.id + "/" + crypto.randomUUID() + "." + ext;
+        const up = await db.storage.from("referencias").upload(path, f, {contentType: f.type});
+        if (up.error) throw up.error; paths.push(path);
+      }
+      const {data, error} = await db.rpc("create_encargo", {p_height: +$("nSize").value, p_paint: +$("nPaint").value, p_idea: idea, p_name: name, p_city: city, p_refs: paths});
+      if (error) throw error;
+      location.href = "encargo.html?id=" + data.id + "&nuevo=1";
+    } catch (err) { $("nGo").disabled = false; note(err.message || "No se pudo enviar. Inténtalo otra vez."); }
+  });
+})();
+</script>
+</body>
+</html>

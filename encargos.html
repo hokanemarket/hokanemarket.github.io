@@ -65,7 +65,7 @@
           <select id="ePaint"><option value="0">Sin pintar</option><option value="1">Pintada a mano</option></select>
         </label>
         <div><span class="soft">Precio orientativo</span><div class="big num" id="eTotal">desde 55 €</div></div>
-        <div><button class="btn line" type="submit" style="background:var(--bg);color:var(--ink);border-color:var(--bg)">Pedir presupuesto <span class="arrow">→</span></button></div>
+        <div><button class="btn line" type="submit" style="background:var(--bg);color:var(--ink);border-color:var(--bg)">Hacer mi encargo <span class="arrow">→</span></button></div>
       </form>
     </div>
   </section>
@@ -87,11 +87,7 @@
 const EP = [[30, 60], [55, 120], [90, 190], [null, null]], ES = ["hasta 15 cm", "15–25 cm", "25–35 cm", "más de 35 cm"];
 const eCalc = () => { const p = EP[eSize.value][ePaint.value]; eTotal.textContent = p ? `desde ${p} €` : "a presupuesto"; return p; };
 document.getElementById("encCalc").addEventListener("change", eCalc);
-document.getElementById("encCalc").addEventListener("submit", e => {
-  e.preventDefault(); const p = eCalc(), acab = ePaint.value === "1" ? "pintada a mano" : "sin pintar";
-  const resumen = `Figura por encargo, ${ES[eSize.value]}, ${acab} (${p ? "desde " + p + " €" : "a presupuesto"})`;
-  openOrder(`Hola, me interesa: ${resumen}.\nMi idea:\n\nMi nombre:\nCiudad y código postal para el envío:`, "encargo", resumen);
-});
+document.getElementById("encCalc").addEventListener("submit", e => { e.preventDefault(); location.href = "nuevo-encargo.html"; });
 </script>
 </body>
 </html>

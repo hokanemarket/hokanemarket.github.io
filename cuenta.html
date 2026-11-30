@@ -165,6 +165,8 @@
     $("meName").value = me.full_name || "";
     $("meMkt").checked = !!me.marketing_opt_in;
     $("meAdmin").hidden = !me.is_admin;
+    const nx = new URLSearchParams(location.search).get("next");
+    if (nx && /^[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(nx)) { location.href = nx; return; }
     show("acMe");
     loadHistory();
   }
@@ -212,6 +214,7 @@
         <div class="hrow"><b>Encargo nº ${x.number}</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span>${x.quote ? `<b class="num" style="margin-left:auto">${euro(Number(x.quote))}</b>` : ""}</div>
         ${x.summary ? `<p style="margin:6px 0 0">${HK.esc(x.summary)}</p>` : ""}<p class="soft" style="margin:4px 0 0;white-space:pre-line">${HK.esc(x.details)}</p>
         ${x.admin_note ? `<p style="margin:6px 0 0"><b>Mensaje de Hokane:</b> ${HK.esc(x.admin_note)}</p>` : ""}
+        <p style="margin:10px 0 0"><a class="btn small" href="encargo.html?id=${x.id}">Ver encargo y chat</a></p>
         ${has3d.has(x.id) && x.view_token ? `<p style="margin:10px 0 0"><a class="btn small" href="ver.html?t=${x.view_token}">Ver tu figura en 3D</a>${x.client_decision === "aprobado" ? ' <span class="st">✔ Aprobada</span>' : x.client_decision === "cambios" ? ' <span class="st">✎ Cambios enviados</span>' : ""}</p>` : ""}</div>`).join("") || '<p class="soft">No tienes encargos. Puedes pedir uno en <a href="encargos.html">Encargos</a> o una mini a medida en <a href="rol.html#a-medida">Minis</a>.</p>';
     $("acHist").hidden = false;
   }

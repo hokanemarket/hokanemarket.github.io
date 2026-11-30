@@ -409,10 +409,24 @@
     const {data, error} = await db.from("custom_requests").select("*").order("created_at", {ascending: false}).limit(200);
     if (error) { $("qList").innerHTML = `<p class="acc-note err">${esc(error.message)}</p>`; return; }
     const ids = data.map(q => q.id);
-    const [mm, ff] = ids.length ? await Promise.all([
+    const [mm, ff, cm] = ids.length ? await Promise.all([
       db.from("request_models").select("*").in("request_id", ids).order("sort").order("created_at"),
-      db.from("request_feedback").select("*").in("request_id", ids).order("created_at", {ascending: false})
-    ]) : [{data: []}, {data: []}];
+      db.from("request_feedback").select("*").in("request_id", ids).order("created_at", {ascending: false}),
+      db.from("request_messages").select("*").in("request_id", ids).order("created_at")
+    ]) : [{data: []}, {data: []}, {data: []}];
+    const cOK = !cm.error;
+    const msgsOf = id => (cm.data || []).filter(m => m.request_id === id);
+    const refsOf = q => (q.ref_paths || []).map(pth => db.storage.from("referencias").getPublicUrl(pth).data.publicUrl);
+    const chat = q => {
+      if (!cOK) return `<p class="soft" style="margin:12px 0 0;font-size:.85rem">Chat desactivado: ejecuta <b>7_encargos.sql</b> en Supabase.</p>`;
+      const ms = msgsOf(q.id), has3d = modelsOf(q.id).length > 0;
+      return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px">
+        <b>Chat con el cliente</b>
+        <div style="display:grid;gap:6px;max-height:260px;overflow:auto">${ms.map(m => `<div style="justify-self:${m.sender === "admin" ? "end" : "start"};max-width:85%;border:1px solid var(--line);border-radius:12px;padding:8px 10px"><small class="soft">${m.sender === "admin" ? "Tú" : "Cliente"} · ${fecha(m.created_at)}</small><div style="white-space:pre-line">${esc(m.body)}${m.link ? " 🔗 enlace 3D" : ""}</div></div>`).join("") || '<span class="soft">Sin mensajes todavía.</span>'}</div>
+        <textarea class="adm-mini" data-mtext maxlength="2000" placeholder="Escribe al cliente (le llegará un correo, como mucho uno cada 30 min)" style="min-height:64px"></textarea>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-msend="${q.id}">Enviar mensaje</button>${has3d ? `<button class="btn line small" type="button" data-msend3d="${q.id}" data-link="https://hokane.es/ver.html?t=${q.view_token}">Enviar mensaje con el 3D</button>` : ""}</div>
+        <span class="acc-note" data-cnote></span></div>`;
+    };
     const vOK = !mm.error;
     const modelsOf = id => (mm.data || []).filter(m => m.request_id === id);
     const feedOf = id => (ff.data || []).filter(f => f.request_id === id);
@@ -438,6 +452,8 @@
           <label>Presupuesto (€)<input class="adm-mini" type="number" min="0" step="0.01" data-f="quote" value="${q.quote ?? ""}"></label>
         </div>
         <label style="display:grid;gap:6px;margin-top:10px;font-weight:600">Mensaje para el cliente (lo ve en su cuenta)<input class="adm-mini" data-f="admin_note" value="${esc(q.admin_note)}"></label>
+        ${refsOf(q).length ? `<div style="display:flex;gap:8px;flex-wrap:wrap;margin-top:10px">${refsOf(q).map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Referencia" style="height:72px;border-radius:8px"></a>`).join("")}</div>` : ""}
+        ${chat(q)}
         ${viewer(q)}
         <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn small" type="button" data-qsave="${q.id}">Guardar</button><a class="btn line small" href="mailto:${esc(q.email)}?subject=${encodeURIComponent("Tu encargo nº " + q.number + " · Hokane")}">Escribirle</a><span class="acc-note"></span></div>
       </div>`).join("") || '<p class="soft">No hay encargos.</p>';
@@ -450,6 +466,19 @@
     row.quote = row.quote === "" ? null : Number(row.quote);
     const {error} = await db.from("custom_requests").update(row).eq("id", b.dataset.qsave);
     note(nt, error ? error.message : "Guardado. El cliente ya lo ve en su cuenta.", !error); if (!error) counts();
+  });
+
+  /* Chat de encargos */
+  $("qList").addEventListener("click", async e => {
+    const b = e.target.closest("[data-msend],[data-msend3d]"); if (!b) return;
+    const card = b.closest("[data-qid]"), ta = card.querySelector("[data-mtext]"), nt = card.querySelector("[data-cnote]");
+    const is3d = !!b.dataset.msend3d, body = ta.value.trim();
+    if (!body && !is3d) return note(nt, "Escribe un mensaje.");
+    b.disabled = true;
+    const {error} = await db.rpc("send_request_message", {p_request: is3d ? b.dataset.msend3d : b.dataset.msend, p_body: body || "Aquí tienes tu figura en 3D. Gírala y dime si te gusta o qué cambiarías.", p_link: is3d ? b.dataset.link : null});
+    b.disabled = false;
+    if (error) return note(nt, error.message);
+    loadRequests();
   });
 
   /* Visor 3D de encargos: subir / quitar piezas, copiar enlace, renombrar */
