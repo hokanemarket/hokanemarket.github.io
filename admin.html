@@ -63,7 +63,7 @@
         <div data-pane="ret" hidden style="display:grid;gap:12px;margin-top:18px"><div class="hist" id="rList"></div></div>
 
         <!-- ENCARGOS -->
-        <div data-pane="req" hidden style="display:grid;gap:12px;margin-top:18px"><div class="hist" id="qList"></div></div>
+        <div data-pane="req" hidden style="display:grid;gap:12px;margin-top:18px"><div style="display:flex;gap:8px"><button class="btn line small" type="button" id="qOpenAll">Abrir todos</button><button class="btn line small" type="button" id="qCloseAll">Cerrar todos</button></div><div class="hist" id="qList"></div></div>
 
         <!-- PRODUCTOS -->
         <div data-pane="prod" hidden style="display:grid;gap:16px;margin-top:18px">
@@ -405,6 +405,10 @@
     note(nt, error ? error.message : "Guardado.", !error); if (!error) counts();
   });
 
+  const qOpen = new Set();
+  $("qList").addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.qid) d.open ? qOpen.add(d.dataset.qid) : qOpen.delete(d.dataset.qid); }, true);
+  const qAll = open => document.querySelectorAll("#qList details[data-qid]").forEach(d => { d.open = open; });
+  $("qOpenAll").onclick = () => qAll(true); $("qCloseAll").onclick = () => qAll(false);
   async function loadRequests() {
     const {data, error} = await db.from("custom_requests").select("*").order("created_at", {ascending: false}).limit(200);
     if (error) { $("qList").innerHTML = `<p class="acc-note err">${esc(error.message)}</p>`; return; }
@@ -444,9 +448,9 @@
         <span class="acc-note" data-vnote></span>
       </div>`;
     };
-    $("qList").innerHTML = data.map(q => `<div class="hcard" data-qid="${q.id}">
-        <div class="hrow"><b>Encargo nº ${q.number}</b><span class="st">${esc((QST.find(x => x[0] === q.status) || [, q.status])[1])}</span><span class="soft">${fecha(q.created_at)} · ${esc(q.email)} · ${q.kind === "mini" ? "Mini a medida" : "Figura grande"}</span></div>
-        ${q.summary ? `<p style="margin:8px 0 0"><b>${esc(q.summary)}</b></p>` : ""}<p class="soft" style="margin:4px 0 0;white-space:pre-line">${esc(q.details)}</p>
+    $("qList").innerHTML = data.map(q => `<details class="hcard" data-qid="${q.id}"${qOpen.has(q.id) ? " open" : ""}>
+        <summary style="cursor:pointer;display:grid;gap:4px"><div class="hrow"><span class="qc">▸</span><b>Encargo nº ${q.number}</b>${(msgsOf(q.id).slice(-1)[0] || {}).sender === "cliente" ? '<span class="st">💬 Te ha escrito</span>' : ""}<span class="st">${esc((QST.find(x => x[0] === q.status) || [, q.status])[1])}</span><span class="soft">${fecha(q.created_at)} · ${esc(q.email)} · ${q.kind === "mini" ? "Mini a medida" : "Figura grande"}</span></div>
+        ${q.summary ? `<p style="margin:2px 0 0"><b>${esc(q.summary)}</b></p>` : ""}</summary><p class="soft" style="margin:8px 0 0;white-space:pre-line">${esc(q.details)}</p>
         <div class="adm-two" style="margin-top:10px">
           <label>Estado<select class="adm-mini" data-f="status">${opts(QST, q.status)}</select></label>
           <label>Presupuesto (€)<input class="adm-mini" type="number" min="0" step="0.01" data-f="quote" value="${q.quote ?? ""}"></label>
@@ -456,7 +460,7 @@
         ${chat(q)}
         ${viewer(q)}
         <div style="display:flex;gap:10px;align-items:center;margin-top:10px"><button class="btn small" type="button" data-qsave="${q.id}">Guardar</button><a class="btn line small" href="mailto:${esc(q.email)}?subject=${encodeURIComponent("Tu encargo nº " + q.number + " · Hokane")}">Escribirle</a><span class="acc-note"></span></div>
-      </div>`).join("") || '<p class="soft">No hay encargos.</p>';
+      </details>`).join("") || '<p class="soft">No hay encargos.</p>';
     counts();
   }
   $("qList").addEventListener("click", async e => {

@@ -67,7 +67,7 @@
   $("eLoading").hidden = true;
   if (!r) { $("eLoading").hidden = false; $("eLoading").textContent = "No hemos encontrado este encargo en tu cuenta."; return; }
   if (q.get("nuevo")) $("eNew").hidden = false;
-  $("eTitle").textContent = "Encargo nº " + r.number;
+  $("eTitle").textContent = "Tu encargo";
   const {data: models} = await db.from("request_models").select("id").eq("request_id", r.id);
   const refs = (r.ref_paths || []).map(p => db.storage.from("referencias").getPublicUrl(p).data.publicUrl);
   $("eCard").hidden = false;

@@ -104,7 +104,7 @@
   } catch (e) { return done("vBad"); }
   if (!info) return done("vBad");
 
-  $("vTitle").textContent = "Encargo nº " + info.number + (info.summary ? " · " + info.summary : "");
+  $("vTitle").textContent = "Tu encargo" + (info.summary ? " · " + info.summary : "");
   if (!info.models || !info.models.length) return done("vEmpty");
   done("vMain");
   if (info.admin_note) { $("vNote").textContent = info.admin_note; $("vNoteCard").hidden = false; }

@@ -211,7 +211,7 @@
       return `<div class="hcard"><div class="hrow"><b>Devolución${ord ? " de " + num(ord.number) : ""}</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span></div>
         <p class="soft" style="margin:6px 0 0">${HK.esc(x.reason)}</p>${x.admin_note ? `<p style="margin:6px 0 0"><b>Respuesta:</b> ${HK.esc(x.admin_note)}</p>` : ""}</div>`; }).join("");
     $("hReqs").innerHTML = reqs.map(x => `<div class="hcard">
-        <div class="hrow"><b>Encargo nº ${x.number}</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span>${x.quote ? `<b class="num" style="margin-left:auto">${euro(Number(x.quote))}</b>` : ""}</div>
+        <div class="hrow"><b>Tu encargo</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span>${x.quote ? `<b class="num" style="margin-left:auto">${euro(Number(x.quote))}</b>` : ""}</div>
         ${x.summary ? `<p style="margin:6px 0 0">${HK.esc(x.summary)}</p>` : ""}<p class="soft" style="margin:4px 0 0;white-space:pre-line">${HK.esc(x.details)}</p>
         ${x.admin_note ? `<p style="margin:6px 0 0"><b>Mensaje de Hokane:</b> ${HK.esc(x.admin_note)}</p>` : ""}
         <p style="margin:10px 0 0"><a class="btn small" href="encargo.html?id=${x.id}">Ver encargo y chat</a></p>
