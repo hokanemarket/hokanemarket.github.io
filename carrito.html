@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body data-page="carrito">
 <header id="site-header"></header>
@@ -41,6 +41,19 @@
           </div>
           <div class="r" id="discRow" hidden><span class="soft">Descuento <span id="discCode"></span> <button class="linkbtn" type="button" id="couponRm" style="font-size:.85rem">quitar</button></span><b class="num" id="disc"></b></div>
           <div class="ship" id="ship" role="radiogroup" aria-label="Entrega"></div>
+          <div class="acc-card" id="addrBox" style="padding:16px;border-radius:14px;gap:10px">
+            <b>Dirección de envío</b>
+            <label>Nombre y apellidos<input type="text" id="kNom" maxlength="80" autocomplete="shipping name"></label>
+            <label>Dirección<input type="text" id="kL1" maxlength="120" autocomplete="shipping address-line1" placeholder="Calle y número"></label>
+            <label>Piso, puerta… (opcional)<input type="text" id="kL2" maxlength="80" autocomplete="shipping address-line2"></label>
+            <div class="acc-trow">
+              <label>Código postal<input type="text" id="kCp" maxlength="5" inputmode="numeric" autocomplete="shipping postal-code"></label>
+              <label>Ciudad<input type="text" id="kCity" maxlength="60" autocomplete="shipping address-level2"></label>
+            </div>
+            <label>Provincia<input type="text" id="kProv" maxlength="60" autocomplete="shipping address-level1"></label>
+            <label class="check" id="kSaveWrap" hidden><input type="checkbox" id="kSave" checked> <span>Guardar esta dirección en mi cuenta</span></label>
+            <div class="acc-note" id="kNote" role="status"></div>
+          </div>
           <div class="r tot"><span>Total</span><span class="num" id="total"></span></div>
           <div id="paypal-buttons"></div>
           <div id="payFallback" hidden>
@@ -74,6 +87,27 @@ let coupon = null; try { coupon = JSON.parse(localStorage.getItem("hk-coupon") |
 const discount = () => coupon ? Math.round(Cart.subtotal() * coupon.percent) / 100 : 0;
 const total = () => Math.max(0, Cart.subtotal() - discount()) + shipPrice();
 const live = () => Cart.items().filter(i => PRODUCTS[i.id]);
+
+/* Dirección de envío: se rellena sola desde tu cuenta (o desde la última vez en este dispositivo) y se puede cambiar */
+const $k = id => document.getElementById(id);
+const ADDR = [["kNom", "nombre"], ["kL1", "l1"], ["kL2", "l2"], ["kCp", "cp"], ["kCity", "city"], ["kProv", "prov"]];
+const readAddr = () => Object.fromEntries(ADDR.map(([id, k]) => [k, $k(id).value.trim()]));
+const fillAddr = a => ADDR.forEach(([id, k]) => { if (a && a[k] && !$k(id).value) $k(id).value = a[k]; });
+const addrOk = a => a.nombre.length > 2 && a.l1.length > 3 && /^\d{5}$/.test(a.cp) && a.city.length > 1;
+let kLoggedIn = false;
+try { fillAddr(JSON.parse(localStorage.getItem("hk-ship") || "null")); } catch (e) {}
+ADDR.forEach(([id]) => $k(id).addEventListener("input", () => { $k("kNote").textContent = ""; try { localStorage.setItem("hk-ship", JSON.stringify(readAddr())); } catch (e) {} }));
+HK.whenSupa().then(async () => {
+  if (!HK.ok) return;
+  try {
+    const db = await HK.client(), {data: {session}} = await db.auth.getSession();
+    if (!session) return;
+    kLoggedIn = true; $k("kSaveWrap").hidden = false;
+    const saved = (session.user.user_metadata || {}).shipping;
+    if (saved && saved.l1) { ADDR.forEach(([id, k]) => { $k(id).value = saved[k] || ""; }); }   // la de la cuenta manda
+    else { if (!$k("kNom").value) $k("kNom").value = (session.user.user_metadata || {}).full_name || ""; }
+  } catch (e) {}
+});
 
 document.getElementById("ship").innerHTML = CONFIG.shipping.map((s, i) =>
   `<label><input type="radio" name="ship" value="${s.id}" ${i === 0 ? "checked" : ""}> <span style="flex:1">${s.label}</span><b class="num">${s.price ? euro(s.price) : "Gratis"}</b></label>`).join("");
@@ -168,22 +202,35 @@ if (!CONFIG.salesOpen) {
   s.src = `https://www.paypal.com/sdk/js?client-id=${encodeURIComponent(CONFIG.paypalClientId)}&currency=${CONFIG.currency}&locale=es_ES&components=buttons&enable-funding=card`;
   s.onload = () => paypal.Buttons({
     style: {shape: "pill", label: "pay", height: 46},
+    onClick: (data, actions) => {
+      const ad = readAddr();
+      if (addrOk(ad) && /^(07|35|38|51|52)/.test(ad.cp)) {
+        $k("kNote").textContent = "De momento solo enviamos a la España peninsular. Escríbenos y lo miramos."; $k("kNote").className = "acc-note err";
+        return actions.reject();
+      }
+      if (addrOk(ad)) return actions.resolve();
+      $k("kNote").textContent = "Rellena nombre, dirección, código postal (5 cifras) y ciudad para poder pagar."; $k("kNote").className = "acc-note err";
+      $k("addrBox").scrollIntoView({behavior: "smooth", block: "center"});
+      return actions.reject();
+    },
     createOrder: (data, actions) => {
-      const items = live(), d = discount();
+      const items = live(), d = discount(), a = readAddr();
       return actions.order.create({
         purchase_units: [{
           description: "Pedido Hokane",
+          shipping: {name: {full_name: a.nombre}, address: {address_line_1: a.l1, ...(a.l2 ? {address_line_2: a.l2} : {}), admin_area_2: a.city, ...(a.prov ? {admin_area_1: a.prov} : {}), postal_code: a.cp, country_code: "ES"}},
           amount: {currency_code: CONFIG.currency, value: total().toFixed(2), breakdown: {
             item_total: {currency_code: CONFIG.currency, value: Cart.subtotal().toFixed(2)},
             shipping: {currency_code: CONFIG.currency, value: shipPrice().toFixed(2)},
             ...(d > 0 ? {discount: {currency_code: CONFIG.currency, value: d.toFixed(2)}} : {})}},
           items: items.map(i => ({name: PRODUCTS[i.id].name.slice(0, 120), quantity: String(i.qty), unit_amount: {currency_code: CONFIG.currency, value: PRODUCTS[i.id].price.toFixed(2)}}))
         }],
-        application_context: {shipping_preference: shipId === "envio" ? "GET_FROM_FILE" : "NO_SHIPPING"}
+        application_context: {shipping_preference: "SET_PROVIDED_ADDRESS"}
       });
     },
     onApprove: (data, actions) => actions.order.capture().then(async details => {
       const items = live().map(i => ({id: i.id, qty: i.qty})), code = coupon ? coupon.code : null;
+      if (kLoggedIn && $k("kSave").checked) { try { const db = await HK.client(); const {data: {session: se}} = await db.auth.getSession(); const cur = ((se && se.user.user_metadata) || {}).shipping || {}; await db.auth.updateUser({data: {shipping: {...cur, ...readAddr()}}}); } catch (e) {} }
       Cart.clear(); coupon = null; try { localStorage.removeItem("hk-coupon"); } catch (e) {} document.getElementById("cartView").hidden = true;
       await saveOrder(details, items, code); document.getElementById("thanks").classList.add("show");
     }),
