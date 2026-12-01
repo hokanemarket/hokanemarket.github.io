@@ -1,7 +1,7 @@
 /* Hokane · catálogo de minis con visor 3D giratorio */
 (function () {
   const CATS = [
-    {id: "goblins", name: "Horda goblin", desc: "Una banda de goblins con jefe, chamán y tropa.", scale: "28 mm", pack: "rol-goblin", dir: "modelos/goblins/", v: 3,
+    {id: "goblins", name: "Horda goblin", desc: "Una banda de goblins con jefe, chamán y tropa.", scale: "28 mm", pack: "rol-goblin", dir: "modelos/goblins/", v: 4, hd: true,
      minis: [
       ["jefe", "Jefe goblin", "Lidera la horda con estandarte y mala leche."],
       ["chaman", "Chamán", "Bastón de hueso, plumas y conjuros dudosos."],
@@ -11,7 +11,7 @@
       ["ballestero_a", "Ballestero I", "Ballesta cargada y apuntando."],
       ["ballestero_b", "Ballestero II", "Recargando para la siguiente ronda."]
      ]},
-    {id: "aventureros", name: "Grupo de aventureros", desc: "Catorce héroes para tu partida: guerreros, magos, pícaros, clérigos, exploradores, arqueros y cartógrafos.", scale: "32 mm", pack: "rol-grupo", dir: "modelos/aventureros/", v: 1,
+    {id: "aventureros", name: "Grupo de aventureros", desc: "Catorce héroes para tu partida: guerreros, magos, pícaros, clérigos, exploradores, arqueros y cartógrafos.", scale: "32 mm", pack: "rol-grupo", dir: "modelos/aventureros/", v: 2, hd: true,
      minis: [
       ["guerrero", "Guerrero", "Espada y escudo, siempre en primera línea."],
       ["guerrera", "Guerrera", "Armadura ligera y escudo redondo."],
@@ -28,7 +28,7 @@
       ["cartografo", "Cartógrafo", "Gafas, mochila y mapa desplegado."],
       ["cartografa", "Cartógrafa", "Libro de rutas y brújula."]
      ]},
-    {id: "nomuertos", name: "Guardia no muerta", desc: "Un necromante y su guardia de esqueletos.", scale: "28 mm", pack: "rol-nomuerta", dir: "modelos/nomuertos/", v: 2,
+    {id: "nomuertos", name: "Guardia no muerta", desc: "Un necromante y su guardia de esqueletos.", scale: "28 mm", pack: "rol-nomuerta", dir: "modelos/nomuertos/", v: 3, hd: true,
      minis: [
       ["necromante", "Necromante", "Bastón de hueso, grimorio y muy pocos amigos vivos."],
       ["espadachin", "Esqueleto espadachín", "Espada en alto y escudo con calavera."],
@@ -37,7 +37,7 @@
       ["ballestero", "Esqueleto ballestero", "Apunta desde la segunda fila. Nunca parpadea."]
      ]}
   ];
-  CATS.push({id: "acorazados", name: "La Legión de Ceniza", desc: "Zelotes acorazados de capa quemada y respirador de fuelle. Tropa, comandante, lanzallamas y su santo.", scale: "32 mm", dir: "modelos/acorazados/", v: 2, hd: true, fit: 40,
+  CATS.push({id: "acorazados", name: "La Legión de Ceniza", desc: "Zelotes acorazados de capa quemada y respirador de fuelle. Tropa, comandante, lanzallamas y su santo.", scale: "32 mm", dir: "modelos/acorazados/", v: 1, hd: true, fit: 40,
    minis: [
     ["soldado", "Zelote de Ceniza", "Tropa. Capa quemada por los bordes, hoja al cinto y casco cerrado."],
     ["capitan", "Comandante de Ceniza", "Líder. Espada dentada en alto y capa al viento."],
