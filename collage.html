@@ -1,45 +1,61 @@
 <!doctype html>
 <html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Collage</title>
-<style>html,body{margin:0;height:100%;background:#2c2e36;overflow:hidden}canvas{display:block;cursor:none}</style>
+<style>html,body{margin:0;height:100%;background:#1c1d22;overflow:hidden}
+canvas{display:block;margin:auto;max-width:100vw;max-height:100vh;width:auto;height:auto;cursor:none;position:absolute;inset:0}</style>
 </head><body>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script>
-// Uso: collage.html?c=nomuertos&ids=necromante,espadachin,lancero,arquero,ballestero&cols=3
+/* Collage 4:3 (2400x1800) listo para Wallapop. Pulsa la tecla S para descargar el PNG.
+   ?set=nomuertos | heroes_a | heroes_b | heroes   (o a mano: ?c=cat&ids=a,b,c&cols=3) */
+const SETS={
+  nomuertos:{c:'nomuertos',ids:['necromante','espadachin','lancero','arquero','ballestero'],cols:3},
+  heroes_a:{c:'aventureros',ids:['guerrero','guerrera','maga_elfa','mago_elfo','picara','picaro','clerigo_enano','arquera_elfa'],cols:4},
+  heroes_b:{c:'aventureros',ids:['arquero','cartografa','cartografo','explorador','exploradora'],cols:3},
+  heroes:{c:'aventureros',ids:['arquera_elfa','arquero','cartografa','cartografo','clerigo_enano','explorador','exploradora','guerrera','guerrero','maga_elfa','mago_elfo','picara','picaro'],cols:5}
+};
 const P=new URLSearchParams(location.search);
-const cat=P.get('c')||'nomuertos';
-const ids=(P.get('ids')||'necromante,espadachin,lancero,arquero,ballestero').split(',');
-const cols=+(P.get('cols')||Math.min(ids.length,3));
+const S=SETS[P.get('set')]||{c:P.get('c')||'nomuertos',ids:(P.get('ids')||'necromante,espadachin,lancero,arquero,ballestero').split(','),cols:+(P.get('cols')||3)};
+const {c:cat,ids,cols}=S;
 const rows=Math.ceil(ids.length/cols);
-const W=innerWidth,H=innerHeight;
+const W=2400,H=1800;
 const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
-r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H);document.body.appendChild(r.domElement);
-r.setClearColor(0x2c2e36);
+r.setPixelRatio(1);r.setSize(W,H,false);document.body.appendChild(r.domElement);
+r.setClearColor(0x2a2c33);
 const scene=new THREE.Scene();
 scene.add(new THREE.AmbientLight(0xffffff,.75));
 const d1=new THREE.DirectionalLight(0xffffff,.75);d1.position.set(2,3,4);scene.add(d1);
 const d2=new THREE.DirectionalLight(0xaab4ff,.45);d2.position.set(-3,1,-2);scene.add(d2);
-const tw=W/cols,th=H/rows;
+const tw=W/cols,th=H/rows,asp=tw/th;
 const loader=new THREE.GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
 const mat=new THREE.MeshStandardMaterial({color:0x9a9ca3,roughness:.8,metalness:0});
-const cam=new THREE.PerspectiveCamera(28,tw/th,.1,100);
+const cam=new THREE.PerspectiveCamera(28,asp,.1,100);
 const items=[];
 Promise.all(ids.map((id,i)=>new Promise(res=>loader.load(`modelos/${cat}/${id}.glb`,g=>{
   const o=g.scene;o.traverse(m=>{if(m.isMesh)m.material=mat});
-  o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+  o.updateMatrixWorld(true);
+  const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
   o.position.sub(c);const w=new THREE.Group();w.add(o);w.rotation.y=-.5;
   items[i]={w,h:s.y,wd:Math.max(s.x,s.z)};res();
 },undefined,res)))).then(()=>{
   r.autoClear=false;r.clear();
+  // filas incompletas centradas
   items.forEach((it,i)=>{if(!it)return;
-    const cx=(i%cols)*tw,cy=H-(Math.floor(i/cols)+1)*th;
+    const row=Math.floor(i/cols),inRow=Math.min(cols,ids.length-row*cols);
+    const off=(cols-inRow)*tw/2;
+    const cx=off+(i%cols)*tw,cy=H-(row+1)*th;
     scene.add(it.w);
-    const size=Math.max(it.h,it.wd*1.1);cam.near=size*.05;cam.far=size*30;cam.updateProjectionMatrix();
-    cam.position.set(0,size*.08,size/Math.tan(cam.fov*Math.PI/360)*.62);cam.lookAt(0,0,0);
+    const size=Math.max(it.h*1.08,it.wd*1.15/asp);
+    cam.position.set(0,size*.08,size*.64/Math.tan(cam.fov*Math.PI/360));cam.lookAt(0,0,0);
+    cam.near=size*.05;cam.far=size*30;cam.updateProjectionMatrix();
     r.setViewport(cx,cy,tw,th);r.setScissor(cx,cy,tw,th);r.setScissorTest(true);
     r.clearDepth();r.render(scene,cam);scene.remove(it.w);
   });
+  document.title='Collage listo';
 });
+addEventListener('keydown',e=>{if(e.key.toLowerCase()==='s'){
+  r.domElement.toBlob(b=>{const a=document.createElement('a');a.href=URL.createObjectURL(b);
+    a.download='collage_'+(P.get('set')||cat)+'.png';a.click();},'image/png');}});
 </script></body></html>
