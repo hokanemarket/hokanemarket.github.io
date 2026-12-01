@@ -44,7 +44,7 @@
     ["artillero", "Lanzallamas de Ceniza", "Arma pesada. Armadura maciza, tanques de combustible y mangueras."],
     ["veterano", "El Santo de Ceniza", "Jefe. Sacerdote de guerra con horno a la espalda, maza y antorcha."]
    ]});
-  CATS.push({id: "cripta", name: "La Cofradía del Hueso Hueco", desc: "Huesos reales unidos con latón y relojería, con una vela viva dentro. Tropa, abad, asedio y jefe.", scale: "32 mm", dir: "modelos/cripta/", v: 1, hd: true, fit: 40,
+  CATS.push({id: "cripta", name: "La Cofradía del Hueso Hueco", desc: "Huesos reales unidos con latón y relojería, con una vela viva dentro. Tropa, abad, asedio y jefe.", scale: "32 mm", dir: "modelos/cripta/", v: 2, hd: true, fit: 40,
    minis: [
     ["guardian", "Revenante de la Cofradía", "Tropa. Esqueleto de relojería con alabarda y un farol que nunca se apaga."],
     ["rey", "Abad de la Cofradía", "Líder. Túnica andrajosa, corona y bastón con farol."],
