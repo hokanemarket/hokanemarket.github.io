@@ -22,7 +22,7 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body data-page="admin">
 <header id="site-header"></header>
@@ -48,12 +48,7 @@
         <!-- PEDIDOS -->
         <div data-pane="ord" style="display:grid;gap:12px;margin-top:18px">
           <div style="display:flex;gap:10px;align-items:center;flex-wrap:wrap">
-            <label class="soft" style="font-weight:600">Mostrar
-              <select id="oFilter" class="adm-mini" style="width:auto;margin-left:6px">
-                <option value="abiertos">Por gestionar</option><option value="todos">Todos</option>
-                <option value="pago_en_revision">Pago en revisión</option><option value="pagado">Pagados</option><option value="en_preparacion">En preparación</option>
-                <option value="enviado">Enviados</option><option value="entregado">Entregados</option><option value="cancelado">Cancelados</option><option value="reembolsado">Reembolsados</option>
-              </select></label>
+<div class="chips" id="oChips" role="group" aria-label="Filtrar pedidos"></div>
             <p class="soft" style="margin:0;font-size:.9rem">Antes de pasar un pedido a <b>Pagado</b>, comprueba en PayPal que el cobro existe y que el importe coincide.</p>
           </div>
           <div class="hist" id="oList"></div>
@@ -63,7 +58,7 @@
         <div data-pane="ret" hidden style="display:grid;gap:12px;margin-top:18px"><div class="hist" id="rList"></div></div>
 
         <!-- ENCARGOS -->
-        <div data-pane="req" hidden style="display:grid;gap:12px;margin-top:18px"><div style="display:flex;gap:8px"><button class="btn line small" type="button" id="qOpenAll">Abrir todos</button><button class="btn line small" type="button" id="qCloseAll">Cerrar todos</button></div><div class="hist" id="qList"></div></div>
+        <div data-pane="req" hidden style="display:grid;gap:12px;margin-top:18px"><div class="chips" id="qChips" role="group" aria-label="Filtrar encargos por estado"></div><div class="chips" id="qWho" role="group" aria-label="De quién"></div><div style="display:flex;gap:8px"><button class="btn line small" type="button" id="qOpenAll">Abrir todos</button><button class="btn line small" type="button" id="qCloseAll">Cerrar todos</button></div><div class="hist" id="qList"></div></div>
 
         <!-- PRODUCTOS -->
         <div data-pane="prod" hidden style="display:grid;gap:16px;margin-top:18px">
@@ -348,13 +343,25 @@
       db.from("custom_requests").select("id", {count: "exact", head: true}).in("status", ["recibido", "en_diseno", "propuesta_enviada", "aceptado", "en_produccion"])]);
     [["cntOrd", a.count], ["cntRet", b.count], ["cntReq", c.count]].forEach(([id, n]) => { $(id).textContent = n || ""; $(id).hidden = !n; });
   }
+  const OGROUP = {abiertos: ["pago_en_revision", "pagado", "en_preparacion"], enviado: ["enviado"], entregado: ["entregado"], cerrados: ["cancelado", "reembolsado"]};
+  const OCHIPS = [["abiertos", "Por gestionar"], ["enviado", "Enviados"], ["entregado", "Entregados"], ["cerrados", "Cancelados / reembolsados"], ["todos", "Todos"]];
+  let oF = "abiertos";
+  const chipsHtml = (list, cur, cnt) => list.map(([k, l]) => `<button type="button" class="chip" data-k="${k}" aria-pressed="${k === cur}">${l}${cnt && cnt[k] != null ? `<small>${cnt[k]}</small>` : ""}</button>`).join("");
+  async function paintOChips() {
+    const {data} = await db.from("orders").select("status").limit(2000);
+    const cnt = {todos: (data || []).length};
+    for (const g in OGROUP) cnt[g] = (data || []).filter(x => OGROUP[g].includes(x.status)).length;
+    $("oChips").innerHTML = chipsHtml(OCHIPS, oF, cnt);
+  }
+  $("oChips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; oF = b.dataset.k; loadOrders(); });
   async function loadOrders() {
-    const f = $("oFilter").value;
+    const f = oF;
     let q = db.from("orders").select("*").order("created_at", {ascending: false}).limit(200);
-    if (f === "abiertos") q = q.in("status", ["pago_en_revision", "pagado", "en_preparacion"]); else if (f !== "todos") q = q.eq("status", f);
+    if (f !== "todos") q = q.in("status", OGROUP[f]);
     const {data, error} = await q;
     if (error) { $("oList").innerHTML = `<p class="acc-note err">${esc(error.message)}</p>`; return; }
     orders = data;
+    paintOChips();
     $("oList").innerHTML = data.map(o => { const bad = o.paypal_amount != null && Math.abs(Number(o.paypal_amount) - Number(o.total)) > 0.01;
       return `<div class="hcard" data-oid="${o.id}">
         <div class="hrow"><b>${num(o.number)}</b><span class="st">${esc((OST.find(x => x[0] === o.status) || [, o.status])[1])}</span><span class="soft">${fecha(o.created_at)}</span>
@@ -373,7 +380,6 @@
       </div>`; }).join("") || '<p class="soft">No hay pedidos aquí.</p>';
     counts();
   }
-  $("oFilter").onchange = loadOrders;
   $("oList").addEventListener("click", async e => {
     const b = e.target.closest("[data-osave]"); if (!b) return;
     const card = b.closest("[data-oid]"), row = {}, nt = card.querySelector(".acc-note");
@@ -409,9 +415,24 @@
   $("qList").addEventListener("toggle", e => { const d = e.target; if (d && d.dataset && d.dataset.qid) d.open ? qOpen.add(d.dataset.qid) : qOpen.delete(d.dataset.qid); }, true);
   const qAll = open => document.querySelectorAll("#qList details[data-qid]").forEach(d => { d.open = open; });
   $("qOpenAll").onclick = () => qAll(true); $("qCloseAll").onclick = () => qAll(false);
+  const QGROUP = {activos: ["recibido", "en_diseno", "propuesta_enviada", "aceptado", "en_produccion"], recibido: ["recibido"], en_diseno: ["en_diseno"], propuesta_enviada: ["propuesta_enviada"], en_produccion: ["aceptado", "en_produccion"], enviado: ["enviado"], cancelado: ["cancelado"]};
+  const QCHIPS = [["activos", "Activos"], ["recibido", "Nuevos"], ["en_diseno", "En diseño"], ["propuesta_enviada", "Propuesta enviada"], ["en_produccion", "En producción"], ["enviado", "Enviados"], ["cancelado", "Cancelados"], ["todos", "Todos"]];
+  const QWHO = [["todos", "De todos"], ["clientes", "De clientes"], ["mios", "Míos"]];
+  let qF = "activos", qW = "todos";
+  const myMail = (session.user.email || "").toLowerCase();
+  const isMine = q => (q.email || "").toLowerCase() === myMail;
+  $("qChips").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; qF = b.dataset.k; loadRequests(); });
+  $("qWho").addEventListener("click", e => { const b = e.target.closest("[data-k]"); if (!b) return; qW = b.dataset.k; loadRequests(); });
   async function loadRequests() {
-    const {data, error} = await db.from("custom_requests").select("*").order("created_at", {ascending: false}).limit(200);
+    const {data: allReq, error} = await db.from("custom_requests").select("*").order("created_at", {ascending: false}).limit(500);
     if (error) { $("qList").innerHTML = `<p class="acc-note err">${esc(error.message)}</p>`; return; }
+    const who = q => qW === "todos" ? true : qW === "mios" ? isMine(q) : !isMine(q);
+    const base = allReq.filter(who);
+    const cnt = {todos: base.length};
+    for (const g in QGROUP) cnt[g] = base.filter(q => QGROUP[g].includes(q.status)).length;
+    $("qChips").innerHTML = chipsHtml(QCHIPS, qF, cnt);
+    $("qWho").innerHTML = chipsHtml(QWHO, qW, {todos: allReq.length, clientes: allReq.filter(q => !isMine(q)).length, mios: allReq.filter(isMine).length});
+    const data = base.filter(q => qF === "todos" || QGROUP[qF].includes(q.status));
     const ids = data.map(q => q.id);
     const [mm, ff, cm] = ids.length ? await Promise.all([
       db.from("request_models").select("*").in("request_id", ids).order("sort").order("created_at"),
@@ -449,7 +470,7 @@
       </div>`;
     };
     $("qList").innerHTML = data.map(q => `<details class="hcard" data-qid="${q.id}"${qOpen.has(q.id) ? " open" : ""}>
-        <summary style="cursor:pointer;display:grid;gap:4px"><div class="hrow"><span class="qc">▸</span><b>Encargo nº ${q.number}</b>${(msgsOf(q.id).slice(-1)[0] || {}).sender === "cliente" ? '<span class="st">💬 Te ha escrito</span>' : ""}<span class="st">${esc((QST.find(x => x[0] === q.status) || [, q.status])[1])}</span><span class="soft">${fecha(q.created_at)} · ${esc(q.email)} · ${q.kind === "mini" ? "Mini a medida" : "Figura grande"}</span></div>
+        <summary style="cursor:pointer;display:grid;gap:4px"><div class="hrow"><span class="qc">▸</span><b>Encargo nº ${q.number}</b>${(msgsOf(q.id).slice(-1)[0] || {}).sender === "cliente" ? '<span class="st">💬 Te ha escrito</span>' : ""}<span class="st">${esc((QST.find(x => x[0] === q.status) || [, q.status])[1])}</span>${isMine(q) ? '<span class="st mine">Tuyo</span>' : ""}<span class="soft">${fecha(q.created_at)} · ${esc(q.email)} · ${q.kind === "mini" ? "Mini a medida" : "Figura grande"}</span></div>
         ${q.summary ? `<p style="margin:2px 0 0"><b>${esc(q.summary)}</b></p>` : ""}</summary><p class="soft" style="margin:8px 0 0;white-space:pre-line">${esc(q.details)}</p>
         <div class="adm-two" style="margin-top:10px">
           <label>Estado<select class="adm-mini" data-f="status">${opts(QST, q.status)}</select></label>

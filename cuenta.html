@@ -22,18 +22,18 @@
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=9">
 </head>
 <body data-page="cuenta">
 <header id="site-header"></header>
 <main>
-  <div class="page-head"><div class="wrap"><h1>Mi cuenta</h1><p>Recibe los descuentos antes que nadie y guarda tus datos para pedir más rápido.</p></div></div>
+  <div class="page-head"><div class="wrap"><h1>Mi cuenta</h1><p>Tus pedidos, tus encargos y tu dirección de envío en un solo sitio.</p></div></div>
   <section style="padding-top:40px">
-    <div class="wrap narrow">
+    <div class="wrap" id="acWrap" style="max-width:1080px">
       <p class="soft" id="acLoading">Cargando…</p>
       <p class="notice" id="acOff" hidden>Las cuentas se activan muy pronto. Mientras tanto puedes comprar sin cuenta.</p>
 
-      <form class="acc-card" id="acAuth" hidden novalidate>
+      <form class="acc-card" id="acAuth" hidden novalidate style="max-width:460px;margin:0 auto">
         <div class="acc-tabs" role="tablist">
           <button type="button" role="tab" data-mode="in" aria-selected="true">Entrar</button>
           <button type="button" role="tab" data-mode="up" aria-selected="false">Crear cuenta</button>
@@ -48,33 +48,58 @@
         <div class="acc-note" id="aNote" role="status"></div>
       </form>
 
-      <form class="acc-card" id="acReset" hidden novalidate>
+      <form class="acc-card" id="acReset" hidden novalidate style="max-width:460px;margin:0 auto">
         <h2 style="font-size:1.4rem;margin:0">Nueva contraseña</h2>
         <label>Contraseña nueva<input type="password" id="rPass" autocomplete="new-password" minlength="8" required></label>
         <button class="btn" type="submit">Guardar contraseña</button>
         <div class="acc-note" id="rNote" role="status"></div>
       </form>
 
-      <div class="acc-card" id="acMe" hidden>
-        <p style="margin:0">Has entrado como <b id="meEmail"></b></p>
-        <label>Nombre<input type="text" id="meName" maxlength="80" autocomplete="name"></label>
-        <label class="check"><input type="checkbox" id="meMkt"> <span>Recibir descuentos y novedades por correo</span></label>
-        <div class="row-btns" style="display:flex;gap:10px;flex-wrap:wrap">
-          <button class="btn" type="button" id="meSave">Guardar</button>
-          <a class="btn line" id="meAdmin" href="admin.html" hidden>Panel de administración</a>
-          <button class="btn line" type="button" id="meOut">Cerrar sesión</button>
+      <div class="acc-layout" id="acMe" hidden>
+        <aside class="acc-side acc-card">
+          <div class="acc-who"><span class="soft" style="font-size:.85rem">Has entrado como</span><b id="meEmail"></b></div>
+          <label>Nombre<input type="text" id="meName" maxlength="80" autocomplete="name"></label>
+          <label class="check"><input type="checkbox" id="meMkt"> <span>Recibir descuentos y novedades por correo</span></label>
+          <hr class="sep">
+          <h2>Dirección de envío</h2>
+          <p class="soft" style="margin:0;font-size:.88rem">Se guarda en tu cuenta para pedir más rápido.</p>
+          <label>Nombre y apellidos<input type="text" id="dNom" maxlength="80" autocomplete="shipping name"></label>
+          <label>Dirección<input type="text" id="dL1" maxlength="120" autocomplete="shipping address-line1" placeholder="Calle y número"></label>
+          <label>Piso, puerta… (opcional)<input type="text" id="dL2" maxlength="80" autocomplete="shipping address-line2"></label>
+          <div class="acc-trow">
+            <label>Código postal<input type="text" id="dCp" maxlength="10" inputmode="numeric" autocomplete="shipping postal-code"></label>
+            <label>Ciudad<input type="text" id="dCity" maxlength="60" autocomplete="shipping address-level2"></label>
+          </div>
+          <div class="acc-trow">
+            <label>Provincia<input type="text" id="dProv" maxlength="60" autocomplete="shipping address-level1"></label>
+            <label>Teléfono<input type="text" id="dTel" maxlength="20" inputmode="tel" autocomplete="shipping tel"></label>
+          </div>
+          <button class="btn" type="button" id="meSave">Guardar cambios</button>
+          <div class="acc-note" id="meNote" role="status"></div>
+          <hr class="sep">
+          <div style="display:flex;gap:10px;flex-wrap:wrap">
+            <a class="btn line small" id="meAdmin" href="admin.html" hidden>Panel de administración</a>
+            <button class="btn line small" type="button" id="meOut">Cerrar sesión</button>
+          </div>
+          <details>
+            <summary class="soft" style="cursor:pointer">Borrar mi cuenta</summary>
+            <p class="soft" style="font-size:.92rem">Se borran tu cuenta y todos tus datos. No se puede deshacer.</p>
+            <button class="btn line small" type="button" id="meDel">Borrar mi cuenta</button>
+          </details>
+        </aside>
+
+        <div class="acc-main" id="acHist">
+          <div class="acc-tabs" role="tablist">
+            <button type="button" data-tab="ord" aria-selected="true">Mis pedidos <span class="pill-mini" id="cOrd" hidden></span></button>
+            <button type="button" data-tab="req" aria-selected="false">Mis encargos <span class="pill-mini" id="cReq" hidden></span></button>
+            <button type="button" data-tab="ret" id="tRet" aria-selected="false" hidden>Devoluciones</button>
+          </div>
+          <div class="acc-panes">
+            <div data-pane="ord"><div class="hist" id="hOrders"></div></div>
+            <div data-pane="req" hidden><div class="hist" id="hReqs"></div></div>
+            <div data-pane="ret" hidden><div class="hist" id="hReturns"></div></div>
+          </div>
         </div>
-        <div class="acc-note" id="meNote" role="status"></div>
-        <details style="margin-top:6px">
-          <summary class="soft" style="cursor:pointer">Borrar mi cuenta</summary>
-          <p class="soft" style="font-size:.92rem">Se borran tu cuenta y todos tus datos. No se puede deshacer.</p>
-          <button class="btn line small" type="button" id="meDel">Borrar mi cuenta</button>
-        </details>
-      </div>
-      <div id="acHist" hidden style="display:grid;gap:28px;margin-top:32px">
-        <div><h2 style="font-size:1.4rem;margin:0 0 12px">Mis pedidos</h2><div class="hist" id="hOrders"></div></div>
-        <div id="hRetWrap" hidden><h2 style="font-size:1.4rem;margin:0 0 12px">Mis devoluciones</h2><div class="hist" id="hReturns"></div></div>
-        <div><h2 style="font-size:1.4rem;margin:0 0 12px">Mis encargos a medida</h2><div class="hist" id="hReqs"></div></div>
       </div>
     </div>
   </section>
@@ -85,7 +110,7 @@
 (async () => {
   await HK.whenSupa();
   const $ = id => document.getElementById(id);
-  const show = id => { ["acLoading", "acOff", "acAuth", "acReset", "acMe"].forEach(k => $(k).hidden = k !== id); if (id !== "acMe") $("acHist").hidden = true; };
+  const show = id => { ["acLoading", "acOff", "acAuth", "acReset", "acMe"].forEach(k => $(k).hidden = k !== id) };
   const note = (el, msg, ok) => { el.textContent = msg; el.className = "acc-note " + (ok ? "ok" : "err"); };
   const ES = m => {
     m = String(m || "");
@@ -156,13 +181,18 @@
   };
 
   /* Mi cuenta */
+  let ME_EMAIL = "";
+  const likeEmail = e => String(e).replace(/[\\%_]/g, "\\$&");
   async function paint() {
     const {data: {session}} = await db.auth.getSession();
     if (!session) { show("acAuth"); return; }
     const {data: me, error} = await db.from("profiles").select("email,full_name,marketing_opt_in,is_admin").eq("id", session.user.id).maybeSingle();
     $("meEmail").textContent = session.user.email;
     if (error || !me) { show("acMe"); note($("meNote"), "No se ha podido cargar tu perfil. Recarga la página."); return; }
+    ME_EMAIL = session.user.email || "";
     $("meName").value = me.full_name || "";
+    const ad = (session.user.user_metadata || {}).shipping || {};
+    [["dNom","nombre"],["dL1","l1"],["dL2","l2"],["dCp","cp"],["dCity","city"],["dProv","prov"],["dTel","tel"]].forEach(([id,k]) => $(id).value = ad[k] || "");
     $("meMkt").checked = !!me.marketing_opt_in;
     $("meAdmin").hidden = !me.is_admin;
     const nx = new URLSearchParams(location.search).get("next");
@@ -181,6 +211,9 @@
   const chip = st => `<span class="st ${(ST[st] || ["", ""])[1]}">${HK.esc((ST[st] || [st])[0])}</span>`;
   const fecha = d => d ? new Date(d).toLocaleDateString("es-ES", {day: "numeric", month: "short", year: "numeric"}) : "";
   const num = n => "HK-" + String(n).padStart(4, "0");
+  const STEPS = ["Pagado", "En preparación", "Enviado", "Entregado"];
+  const DONE = {pago_en_revision: 0, pagado: 1, en_preparacion: 2, enviado: 3, entregado: 4};
+  const stepper = st => st in DONE ? `<ol class="steps">${STEPS.map((t, i) => `<li class="${i < DONE[st] ? "done" : ""}">${t}</li>`).join("")}</ol>` : "";
   const track = o => {
     if (!o.tracking) return "";
     const t = HK.esc(o.tracking);
@@ -188,25 +221,38 @@
     return `<p class="soft" style="margin:6px 0 0">Seguimiento${o.carrier ? " (" + HK.esc(o.carrier) + ")" : ""}: ${url ? `<a href="${url}" target="_blank" rel="noopener">${t}</a>` : `<b>${t}</b>`}</p>`;
   };
   async function loadHistory() {
-    const [o, r, q] = await Promise.all([
-      db.from("orders").select("*").order("created_at", {ascending: false}),
-      db.from("returns").select("*").order("created_at", {ascending: false}),
-      db.from("custom_requests").select("*").order("created_at", {ascending: false})
+    /* Solo lo MÍO: si la cuenta es de administrador, la base devolvería todo y mezclaría lo de otros clientes */
+    const mine = likeEmail(ME_EMAIL);
+    const {data: {session: ses}} = await db.auth.getSession();
+    const [o1, o2, q] = await Promise.all([
+      db.from("orders").select("*").eq("user_id", ses.user.id),
+      db.from("orders").select("*").ilike("email", mine),
+      db.from("custom_requests").select("*").ilike("email", mine).order("created_at", {ascending: false})
     ]);
-    const orders = o.data || [], rets = r.data || [], reqs = q.data || [];
-    const rm = await db.from("request_models").select("request_id");
+    const seen = new Set();
+    const orders = [...(o1.data || []), ...(o2.data || [])].filter(x => !seen.has(x.id) && seen.add(x.id)).sort((x, y) => new Date(y.created_at) - new Date(x.created_at));
+    const reqs = q.data || [];
+    const oIds = orders.map(x => x.id);
+    const r = oIds.length ? await db.from("returns").select("*").in("order_id", oIds).order("created_at", {ascending: false}) : {data: []};
+    const rets = r.data || [];
+    const rm = reqs.length ? await db.from("request_models").select("request_id").in("request_id", reqs.map(x => x.id)) : {data: []};
     const has3d = new Set((rm.data || []).map(m => m.request_id));
     const open = id => rets.some(x => x.order_id === id && ["solicitada", "aceptada", "recibida"].includes(x.status));
     const canReturn = x => ["enviado", "entregado"].includes(x.status) && !open(x.id) && (!x.delivered_at || Date.now() - new Date(x.delivered_at) < 14 * 864e5);
     $("hOrders").innerHTML = orders.map(x => `<div class="hcard">
         <div class="hrow"><b>${num(x.number)}</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span><b class="num" style="margin-left:auto">${euro(Number(x.total))}</b></div>
+        ${stepper(x.status)}
         <ul class="hitems">${(x.items || []).map(i => `<li>${i.qty} × ${HK.esc(i.name)}${i.opt ? ` <small class="soft">(${HK.esc(i.opt)})</small>` : ""}</li>`).join("")}</ul>
         ${x.coupon ? `<p class="soft" style="margin:4px 0 0">Cupón ${HK.esc(x.coupon)}: −${euro(Number(x.discount))}</p>` : ""}
         ${track(x)}
         ${canReturn(x) ? `<button class="linkbtn" type="button" data-ret="${x.id}" style="margin-top:8px">Solicitar devolución</button>
           <div class="retform" id="rf-${x.id}" hidden><textarea placeholder="Cuéntanos qué ha pasado (mínimo 5 letras)" maxlength="1000"></textarea><button class="btn small" type="button" data-retgo="${x.id}">Enviar solicitud</button><div class="acc-note"></div></div>` : ""}
       </div>`).join("") || '<p class="soft">Todavía no has hecho ningún pedido. Si compraste sin cuenta con este mismo correo, aparecerá aquí.</p>';
-    $("hRetWrap").hidden = !rets.length;
+    const open_ = orders.filter(x => ["pago_en_revision", "pagado", "en_preparacion", "enviado"].includes(x.status)).length;
+    $("cOrd").textContent = open_; $("cOrd").hidden = !open_;
+    const openReq = reqs.filter(x => !["enviado", "cancelado"].includes(x.status)).length;
+    $("cReq").textContent = openReq; $("cReq").hidden = !openReq;
+    $("tRet").hidden = !rets.length;
     $("hReturns").innerHTML = rets.map(x => { const ord = orders.find(z => z.id === x.order_id);
       return `<div class="hcard"><div class="hrow"><b>Devolución${ord ? " de " + num(ord.number) : ""}</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span></div>
         <p class="soft" style="margin:6px 0 0">${HK.esc(x.reason)}</p>${x.admin_note ? `<p style="margin:6px 0 0"><b>Respuesta:</b> ${HK.esc(x.admin_note)}</p>` : ""}</div>`; }).join("");
@@ -216,8 +262,11 @@
         ${x.admin_note ? `<p style="margin:6px 0 0"><b>Mensaje de Hokane:</b> ${HK.esc(x.admin_note)}</p>` : ""}
         <p style="margin:10px 0 0"><a class="btn small" href="encargo.html?id=${x.id}">Ver encargo y chat</a></p>
         ${has3d.has(x.id) && x.view_token ? `<p style="margin:10px 0 0"><a class="btn small" href="ver.html?t=${x.view_token}">Ver tu figura en 3D</a>${x.client_decision === "aprobado" ? ' <span class="st">✔ Aprobada</span>' : x.client_decision === "cambios" ? ' <span class="st">✎ Cambios enviados</span>' : ""}</p>` : ""}</div>`).join("") || '<p class="soft">No tienes encargos. Puedes pedir uno en <a href="encargos.html">Encargos</a> o una mini a medida en <a href="rol.html#a-medida">Minis</a>.</p>';
-    $("acHist").hidden = false;
   }
+  document.querySelectorAll("#acHist .acc-tabs [data-tab]").forEach(b => b.onclick = () => {
+    document.querySelectorAll("#acHist .acc-tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll("#acHist .acc-panes [data-pane]").forEach(p => p.hidden = p.dataset.pane !== b.dataset.tab);
+  });
   $("acHist").addEventListener("click", async e => {
     const b = e.target.closest("[data-ret]"), g = e.target.closest("[data-retgo]");
     if (b) { const f = $("rf-" + b.dataset.ret); f.hidden = !f.hidden; return; }
@@ -234,7 +283,11 @@
     const {data: {session}} = await db.auth.getSession(); if (!session) return paint();
     const mkt = $("meMkt").checked;
     const {error} = await db.from("profiles").update({full_name: $("meName").value.trim(), marketing_opt_in: mkt, marketing_opt_in_at: mkt ? new Date().toISOString() : null}).eq("id", session.user.id);
-    note($("meNote"), error ? ES(error.message) : "Guardado.", !error);
+    if (error) return note($("meNote"), ES(error.message));
+    const val = id => $(id).value.trim();
+    const shipping = {nombre: val("dNom"), l1: val("dL1"), l2: val("dL2"), cp: val("dCp"), city: val("dCity"), prov: val("dProv"), tel: val("dTel")};
+    const r2 = await db.auth.updateUser({data: {shipping}});
+    note($("meNote"), r2.error ? ES(r2.error.message) : "Guardado.", !r2.error);
   };
   $("meOut").onclick = async () => { await db.auth.signOut(); location.reload(); };
   let delArmed = false;
