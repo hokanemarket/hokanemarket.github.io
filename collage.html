@@ -1,0 +1,45 @@
+<!doctype html>
+<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<title>Collage</title>
+<style>html,body{margin:0;height:100%;background:#2c2e36;overflow:hidden}canvas{display:block;cursor:none}</style>
+</head><body>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
+<script>
+// Uso: collage.html?c=nomuertos&ids=necromante,espadachin,lancero,arquero,ballestero&cols=3
+const P=new URLSearchParams(location.search);
+const cat=P.get('c')||'nomuertos';
+const ids=(P.get('ids')||'necromante,espadachin,lancero,arquero,ballestero').split(',');
+const cols=+(P.get('cols')||Math.min(ids.length,3));
+const rows=Math.ceil(ids.length/cols);
+const W=innerWidth,H=innerHeight;
+const r=new THREE.WebGLRenderer({antialias:true,preserveDrawingBuffer:true});
+r.setPixelRatio(Math.min(devicePixelRatio,2));r.setSize(W,H);document.body.appendChild(r.domElement);
+r.setClearColor(0x2c2e36);
+const scene=new THREE.Scene();
+scene.add(new THREE.AmbientLight(0xffffff,.75));
+const d1=new THREE.DirectionalLight(0xffffff,.75);d1.position.set(2,3,4);scene.add(d1);
+const d2=new THREE.DirectionalLight(0xaab4ff,.45);d2.position.set(-3,1,-2);scene.add(d2);
+const tw=W/cols,th=H/rows;
+const loader=new THREE.GLTFLoader();loader.setMeshoptDecoder(MeshoptDecoder);
+const mat=new THREE.MeshStandardMaterial({color:0x9a9ca3,roughness:.8,metalness:0});
+const cam=new THREE.PerspectiveCamera(28,tw/th,.1,100);
+const items=[];
+Promise.all(ids.map((id,i)=>new Promise(res=>loader.load(`modelos/${cat}/${id}.glb`,g=>{
+  const o=g.scene;o.traverse(m=>{if(m.isMesh)m.material=mat});
+  const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+  o.position.sub(c);const w=new THREE.Group();w.add(o);w.rotation.y=-.5;
+  items[i]={w,h:s.y,wd:Math.max(s.x,s.z)};res();
+},undefined,res)))).then(()=>{
+  r.autoClear=false;r.clear();
+  items.forEach((it,i)=>{if(!it)return;
+    const cx=(i%cols)*tw,cy=H-(Math.floor(i/cols)+1)*th;
+    scene.add(it.w);
+    const size=Math.max(it.h,it.wd*1.1);
+    cam.position.set(0,size*.08,size/Math.tan(cam.fov*Math.PI/360)*.62);cam.lookAt(0,0,0);
+    r.setViewport(cx,cy,tw,th);r.setScissor(cx,cy,tw,th);r.setScissorTest(true);
+    r.render(scene,cam);scene.remove(it.w);
+  });
+});
+</script></body></html>
