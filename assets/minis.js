@@ -37,7 +37,7 @@
       ["ballestero", "Esqueleto ballestero", "Apunta desde la segunda fila. Nunca parpadea."]
      ]}
   ];
-  CATS.push({id: "acorazados", name: "La Legión de Ceniza", desc: "Zelotes acorazados de capa quemada y respirador de fuelle. Tropa, comandante, lanzallamas y su santo.", scale: "32 mm", dir: "modelos/acorazados/", v: 1, hd: true, fit: 40,
+  CATS.push({id: "acorazados", name: "La Legión de Ceniza", desc: "Zelotes acorazados de capa quemada y respirador de fuelle. Tropa, comandante, lanzallamas y su santo.", scale: "32 mm", dir: "modelos/acorazados/", v: 2, hd: true, fit: 40,
    minis: [
     ["soldado", "Zelote de Ceniza", "Tropa. Capa quemada por los bordes, hoja al cinto y casco cerrado."],
     ["capitan", "Comandante de Ceniza", "Líder. Espada dentada en alto y capa al viento."],
