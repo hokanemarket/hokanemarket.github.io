@@ -28,7 +28,7 @@ const cam=new THREE.PerspectiveCamera(28,tw/th,.1,100);
 const items=[];
 Promise.all(ids.map((id,i)=>new Promise(res=>loader.load(`modelos/${cat}/${id}.glb`,g=>{
   const o=g.scene;o.traverse(m=>{if(m.isMesh)m.material=mat});
-  const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
+  o.updateMatrixWorld(true);const b=new THREE.Box3().setFromObject(o),s=b.getSize(new THREE.Vector3()),c=b.getCenter(new THREE.Vector3());
   o.position.sub(c);const w=new THREE.Group();w.add(o);w.rotation.y=-.5;
   items[i]={w,h:s.y,wd:Math.max(s.x,s.z)};res();
 },undefined,res)))).then(()=>{
@@ -36,10 +36,10 @@ Promise.all(ids.map((id,i)=>new Promise(res=>loader.load(`modelos/${cat}/${id}.g
   items.forEach((it,i)=>{if(!it)return;
     const cx=(i%cols)*tw,cy=H-(Math.floor(i/cols)+1)*th;
     scene.add(it.w);
-    const size=Math.max(it.h,it.wd*1.1);
+    const size=Math.max(it.h,it.wd*1.1);cam.near=size*.05;cam.far=size*30;cam.updateProjectionMatrix();
     cam.position.set(0,size*.08,size/Math.tan(cam.fov*Math.PI/360)*.62);cam.lookAt(0,0,0);
     r.setViewport(cx,cy,tw,th);r.setScissor(cx,cy,tw,th);r.setScissorTest(true);
-    r.render(scene,cam);scene.remove(it.w);
+    r.clearDepth();r.render(scene,cam);scene.remove(it.w);
   });
 });
 </script></body></html>
