@@ -1,12 +1,15 @@
 <!doctype html>
-<html lang="es"><head><meta charset="utf-8"><meta name="robots" content="noindex">
+<html lang="es"><head><meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-sDZ0fKs/SzlyqJSqtV0esOSk4ELc94SxZ2nAIhQqkCQ=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta name="referrer" content="strict-origin-when-cross-origin">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
+<meta charset="utf-8"><meta name="robots" content="noindex">
 <title>Collage</title>
 <style>html,body{margin:0;height:100%;background:#1c1d22;overflow:hidden}
 canvas{display:block;margin:auto;max-width:100vw;max-height:100vh;width:auto;height:auto;cursor:none;position:absolute;inset:0}</style>
 </head><body>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
-<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/GLTFLoader.js"></script>
+<script src="assets/vendor/meshopt_decoder.js"></script>
 <script>
 /* Collage 4:3 (2400x1800) listo para Wallapop. Pulsa la tecla S para descargar el PNG.
    ?set=nomuertos | heroes_a | heroes_b | heroes   (o a mano: ?c=cat&ids=a,b,c&cols=3) */

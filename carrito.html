@@ -1,6 +1,9 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-kfzHVnHmGIaT4I7z7pFSSG2HWiEojfixWFeI8q6t3Qs=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carrito · Hokane</title>
@@ -79,7 +82,7 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 let shipId = CONFIG.shipping[0].id;
 const shipPrice = () => CONFIG.shipping.find(s => s.id === shipId).price;
@@ -118,7 +121,7 @@ function render() {
   document.getElementById("cartView").hidden = !items.length;
   document.getElementById("empty").hidden = !!items.length || document.getElementById("thanks").classList.contains("show");
   document.getElementById("lines").innerHTML = items.map(i => { const p = PRODUCTS[i.id], k = HK.esc(Cart.key(i));
-    return `<div class="cline"><div class="thumb">${p.thumb}</div><div><b>${p.name}</b>${i.opt ? `<br><small class="soft">${HK.esc(i.opt)}</small>` : ""}<br><button class="rm" type="button" data-rm="${k}">Quitar</button></div>
+    return `<div class="cline"><div class="thumb">${HK.esc(p.thumb)}</div><div><b>${HK.esc(p.name)}</b>${i.opt ? `<br><small class="soft">${HK.esc(i.opt)}</small>` : ""}<br><button class="rm" type="button" data-rm="${k}">Quitar</button></div>
       <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="Una menos">−</button><input value="${i.qty}" readonly aria-label="Cantidad"><button type="button" data-q="${k}" data-d="1" aria-label="Una más">+</button></div>
       <b class="num">${euro(p.price * i.qty)}</b></div>`; }).join("");
   document.getElementById("sub").textContent = euro(Cart.subtotal());
