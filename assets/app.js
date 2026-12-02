@@ -91,11 +91,11 @@ const euro = n => n.toLocaleString("es-ES", {style: "currency", currency: "EUR"}
 
 /* ---------- Cabecera y pie compartidos ---------- */
 const PAGES = [
-  ["index.html", "Inicio", "inicio"],
-  ["colecciones.html", "Colecciones", "colecciones"],
-  ["rol.html", "Minis", "rol"],
-  ["encargos.html", "Encargos", "encargos"],
-  ["ayuda.html", "Ayuda", "ayuda"]
+  ["./", "Inicio", "inicio"],
+  ["colecciones", "Colecciones", "colecciones"],
+  ["rol", "Minis", "rol"],
+  ["encargos", "Encargos", "encargos"],
+  ["ayuda", "Ayuda", "ayuda"]
 ];
 (function chrome() {
   const page = document.body.dataset.page;
@@ -103,17 +103,17 @@ const PAGES = [
   if (h) {
     h.className = "site";
     h.innerHTML = `<div class="wrap">
-      <a class="logo" href="index.html" aria-label="Hokane, inicio">hokane<i></i></a>
+      <a class="logo" href="./" aria-label="Hokane, inicio">hokane<i></i></a>
       <nav class="main" id="mainNav" aria-label="Páginas">${PAGES.slice(1).map(([href, label, key]) => `<a href="${href}"${key === page ? ' aria-current="page"' : ""}>${label}</a>`).join("")}</nav>
       <div class="tools">
         <button class="icon-btn" id="themeBtn" type="button" aria-label="Cambiar entre modo día y modo noche">
           <svg class="i-moon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M20 14.5A8 8 0 0 1 9.5 4a8 8 0 1 0 10.5 10.5z"/></svg>
           <svg class="i-sun" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="12" r="4"/><path d="M12 2v2M12 20v2M4.9 4.9l1.4 1.4M17.7 17.7l1.4 1.4M2 12h2M20 12h2M4.9 19.1l1.4-1.4M17.7 6.3l1.4-1.4"/></svg>
         </button>
-        <a class="icon-btn" href="cuenta.html" id="accountBtn" aria-label="Mi cuenta"${page === "cuenta" || page === "admin" ? ' aria-current="page"' : ""}>
+        <a class="icon-btn" href="cuenta" id="accountBtn" aria-label="Mi cuenta"${page === "cuenta" || page === "admin" ? ' aria-current="page"' : ""}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>
         </a>
-        <a class="icon-btn" href="carrito.html" aria-label="Carrito"${page === "carrito" ? ' aria-current="page"' : ""}>
+        <a class="icon-btn" href="carrito" aria-label="Carrito"${page === "carrito" ? ' aria-current="page"' : ""}>
           <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 8h14l-1.5 12h-11z"/><path d="M9 8V6a3 3 0 0 1 6 0v2"/></svg>
           <span class="cart-count" id="cartCount"></span>
         </a>
@@ -127,7 +127,7 @@ const PAGES = [
     f.className = "site";
     f.innerHTML = `<div class="wrap"><span class="logo">hokane<i></i></span>
       <div class="meta"><span>Estudio de figuras de resina · Madrid</span>
-      <span><a href="ayuda.html#comprar">Cómo comprar</a> · <a href="ayuda.html#faq">Preguntas</a> · <a href="privacidad.html">Privacidad</a> · <a href="mailto:${CONFIG.email}">${CONFIG.email}</a></span></div></div>`;
+      <span><a href="ayuda#comprar">Cómo comprar</a> · <a href="ayuda#faq">Preguntas</a> · <a href="privacidad">Privacidad</a> · <a href="mailto:${CONFIG.email}">${CONFIG.email}</a></span></div></div>`;
   }
   document.getElementById("menuBtn")?.addEventListener("click", e => {
     const nav = document.getElementById("mainNav"); const open = nav.classList.toggle("open");
@@ -174,7 +174,7 @@ document.addEventListener("click", e => {
   // Packs en los que el cliente elige las minis: se eligen marcándolas en el catálogo
   const cat = HK.PICK_CAT[b.dataset.add];
   if (cat && !b.dataset.opt) {
-    if (HK.pickFor) HK.pickFor(b.dataset.add); else location.href = "rol.html#" + cat;
+    if (HK.pickFor) HK.pickFor(b.dataset.add); else location.href = "rol#" + cat;
     return;
   }
   const q = b.dataset.qtyFrom ? Math.max(1, parseInt(document.querySelector(b.dataset.qtyFrom).value || "1", 10)) : 1;
@@ -184,7 +184,8 @@ document.addEventListener("click", e => {
 function toast(msg, withLink) {
   let t = document.querySelector(".toast");
   if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
-  t.innerHTML = msg + (withLink ? ' · <a href="carrito.html">Ver carrito</a>' : "");
+  t.textContent = String(msg);
+  if (withLink) { const a = document.createElement("a"); a.href = "carrito"; a.textContent = "Ver carrito"; t.append(" · ", a); }
   t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
@@ -200,6 +201,8 @@ function toast(msg, withLink) {
     <div id="dAcc" hidden style="margin-top:16px;border-top:1px solid var(--line);padding-top:14px;display:grid;gap:10px">
       <b>O envíalo desde tu cuenta</b>
       <textarea id="dIdea" rows="4" placeholder="Cuéntanos tu idea: personaje, tamaño, pose, colores…" style="font:inherit;padding:10px;border-radius:10px;border:1px solid var(--line);background:var(--paper);color:inherit"></textarea>
+      <label style="display:grid;gap:6px;font-size:.9rem"><span>¿Tienes ya un modelo 3D o imágenes de referencia? <small class="soft">(opcional · STL, GLB, JPG, PNG o WEBP · hasta 3 archivos)</small></span>
+        <input type="file" id="dFiles" multiple accept=".stl,.glb,.png,.jpg,.jpeg,.webp"></label>
       <button class="btn" type="button" id="dSend">Enviar y guardar en mi cuenta</button>
     </div>`;
   document.body.appendChild(d);
@@ -222,10 +225,38 @@ function toast(msg, withLink) {
     if (idea.length < 3) { nt.textContent = "Cuéntanos un poco más de tu idea."; return; }
     try {
       const db = await HK.client();
+      const files = [...(document.getElementById("dFiles")?.files || [])];
+      if (files.length > 3) { nt.textContent = "Máximo 3 archivos."; return; }
+      const MAXB = 45 * 1024 * 1024, OKX = ["stl", "glb", "png", "jpg", "jpeg", "webp"];
+      for (const f of files) {
+        const x = (f.name.split(".").pop() || "").toLowerCase();
+        if (!OKX.includes(x)) { nt.textContent = `"${f.name}" no es un formato válido (STL, GLB, JPG, PNG o WEBP).`; return; }
+        if (f.size > 400 * 1024 * 1024) { nt.textContent = `"${f.name}" es demasiado grande.`; return; }
+      }
+      document.getElementById("dSend").disabled = true; nt.textContent = "Enviando…";
       const {data, error} = await db.rpc("create_request", {p_kind: reqKind, p_summary: reqSummary, p_details: idea, p_email: ""});
-      if (error) throw error;
-      nt.textContent = `¡Recibido! Tu encargo es el nº ${data}. Lo verás en Mi cuenta y te escribiremos con el presupuesto.`;
-      document.getElementById("dSend").disabled = true;
+      if (error) { document.getElementById("dSend").disabled = false; throw error; }
+      let fileErr = "";
+      if (files.length) {
+        try {
+          const {data: {session}} = await db.auth.getSession(), paths = [];
+          for (const f of files) {
+            const x = (f.name.split(".").pop() || "").toLowerCase();
+            let body = f, path = `${session.user.id}/${crypto.randomUUID()}.${x}`;
+            if (f.size > MAXB && x === "stl") { body = await new Response(f.stream().pipeThrough(new CompressionStream("gzip"))).blob(); path += ".gz"; }
+            if (body.size > MAXB) throw new Error(`"${f.name}" pesa demasiado (máx. 45 MB). Simplifícalo o mándanoslo por el chat.`);
+            nt.textContent = `Subiendo ${f.name}…`;
+            const u = await db.storage.from("referencias").upload(path, body, {contentType: ({png: "image/png", jpg: "image/jpeg", jpeg: "image/jpeg", webp: "image/webp"})[x] || "application/octet-stream"});
+            if (u.error) throw u.error;
+            paths.push(path);
+          }
+          const r = await db.rpc("add_request_files", {p_number: data, p_paths: paths});
+          if (r.error) throw r.error;
+        } catch (e) { fileErr = e.message || "error desconocido"; }
+      }
+      nt.textContent = fileErr
+        ? `¡Recibido! Tu encargo es el nº ${data}, pero los archivos no se pudieron subir (${fileErr}). Mándalos por el chat del encargo o por correo.`
+        : `¡Recibido! Tu encargo es el nº ${data}${files.length ? " con tus archivos" : ""}. Lo verás en Mi cuenta y te escribiremos con el presupuesto.`;
     } catch (e) { nt.textContent = "No se pudo enviar desde la cuenta. Usa el correo, por favor."; }
   };
   document.getElementById("dCopy").onclick = async () => {
