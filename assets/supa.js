@@ -19,7 +19,7 @@
     const make = () => resolve(window.supabase.createClient(SUPA_URL, SUPA_KEY));
     if (window.supabase && window.supabase.createClient) return make();
     const s = document.createElement("script");
-    s.src = "assets/vendor/supabase.js?v=1";
+    s.src = "https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2";
     s.onload = make;
     s.onerror = () => reject(new Error("No se pudo cargar la conexión con la base de datos."));
     document.head.appendChild(s);
@@ -70,7 +70,7 @@
     if (!customElements.get("model-viewer")) {
       const s = document.createElement("script");
       s.type = "module";
-      s.src = "assets/vendor/model-viewer.min.js";
+      s.src = "https://cdn.jsdelivr.net/npm/@google/model-viewer@4/dist/model-viewer.min.js";
       document.head.appendChild(s);
     }
     let d = document.getElementById("dlg3d");
