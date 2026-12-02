@@ -26,7 +26,14 @@ const PRODUCTS = {
   "rol-nomuerta": {name: "Guardia no muerta (5 minis)", price: 9, thumb: "R"},
   "rol-tropa": {name: "Tropa suelta", price: 2.5, thumb: "R"},
   "rol-tropa3": {name: "Tropa suelta (3 minis)", price: 6, thumb: "R"},
-  "rol-suelta": {name: "Personaje suelto", price: 3, thumb: "R"}
+  "rol-suelta": {name: "Personaje suelto", price: 3, thumb: "R", short: "Líder / pesada"},
+  "rol-jefe": {name: "Jefe suelto (32 mm)", price: 5, thumb: "R", short: "Jefe"},
+  "alba-elite": {name: "Élite suelta (40 mm)", price: 4.5, thumb: "R", short: "Élite"},
+  "alba-lider": {name: "Líder suelto (54 mm)", price: 7, thumb: "R", short: "Líder grande"},
+  "alba-jefe": {name: "El Serafín Roto (100 mm)", price: 14, thumb: "R", short: "Serafín"},
+  "mon-ogro": {name: "Gorrak Machacahuesos", price: 6, thumb: "R", short: "Ogro"},
+  "mon-dragon-ceniza": {name: "El Dragón de Ceniza", price: 12, thumb: "R", short: "Dragón de Ceniza"},
+  "mon-dragon-tormenta": {name: "Aullador, dragón de tormenta", price: 14, thumb: "R", short: "Dragón de tormenta"}
 };
 
 /* ---------- Datos de la base (Supabase), con copia guardada en el navegador ---------- */
@@ -37,7 +44,7 @@ HK.apply = function (d) {
   d.products.forEach(p => {
     if (!p.active) { delete PRODUCTS[p.id]; return; }
     const old = PRODUCTS[p.id] || {};
-    PRODUCTS[p.id] = {...old, name: p.name, price: Number(p.price), thumb: old.thumb || (p.section === "colecciones" ? "01" : "R"),
+    PRODUCTS[p.id] = {...old, name: p.name, price: Number(p.price), short: old.short, thumb: old.thumb || (p.section === "colecciones" ? "01" : "R"),
       img: p.image_url || old.img || "", model: p.model_url || "", desc: p.description || "", section: p.section, builtin: !!p.builtin, sort: p.sort};
   });
   if (d.settings && "sales_open" in d.settings) CONFIG.salesOpen = d.settings.sales_open === true;

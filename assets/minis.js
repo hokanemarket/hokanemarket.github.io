@@ -57,7 +57,7 @@
     ["dragon", "Aullador, dragón de tormenta", "Alas extendidas y cola enroscada. Pieza de vitrina."],
     ["ogro", "Gorrak Machacahuesos", "Músculo, mala leche y una maza llena de pinchos."]
    ]});
-  CATS.push({id: "alba", name: "Alba Quebrada", desc: "Una orden de ángeles de aureola rota: arqueras, lanceros, heraldos y su serafín. Estética de catedral gótica.", scale: "32–100 mm", dir: "modelos/alba/", v: 1, hd: true, fit: 52,
+  CATS.push({id: "alba", name: "Alba Quebrada", desc: "Una orden de ángeles de aureola rota: arqueras, lanceros, heraldos y su serafín. Estética de catedral gótica.", scale: "32–100 mm", dir: "modelos/alba/", v: 2, hd: true, fit: 52,
    minis: [
     ["arquera", "Arquera de la Aurora", "Tropa · 32 mm. Arco de pétalos y corona de flores."],
     ["acolito", "Querubín Portero", "Tropa · 32 mm. Llave gigante y rueda de ojos a la espalda."],
@@ -140,6 +140,7 @@
   function offers(c, pk) {
     const P = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {}), e = n => (typeof euro === "function") ? euro(n) : n + " €", it = [];
     if (!pk) return "";
+    if (pk.per) { const seen = [], ids = Object.values(pk.per).filter(x => P[x] && !seen.includes(x) && seen.push(x)); return ids.length ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem">${ids.sort((a, b) => P[a].price - P[b].price).map(x => `<b>${P[x].short || P[x].name}</b> ${e(P[x].price)}`).join(" · ")}</p>` : ""; }
     const one = P[pk.single], three = P[pk.three], pack = P[c.pack];
     if (one) it.push(`<b>Suelta</b> ${e(one.price)}`);
     if (three) it.push(`<b>3 sueltas</b> ${e(three.price)}`);
@@ -176,7 +177,11 @@
   const PICK = {
     aventureros: {pack: "rol-grupo", size: 5, single: "rol-suelta", hint: "Marca 5 héroes para el pack, o los que quieras sueltos."},
     goblins: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."},
-    nomuertos: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."}
+    nomuertos: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."},
+    acorazados: {per: {soldado: "rol-tropa", capitan: "rol-suelta", artillero: "rol-suelta", veterano: "rol-jefe"}, hint: "Marca las que quieras: cada una tiene su precio según su rango."},
+    cripta: {per: {guardian: "rol-tropa", rey: "rol-suelta", osario: "rol-suelta", automata: "rol-jefe"}, hint: "Marca las que quieras: cada una tiene su precio según su rango."},
+    monstruos: {per: {ogro: "mon-ogro", dragon_jefe: "mon-dragon-ceniza", dragon: "mon-dragon-tormenta"}, hint: "Marca las que quieras. Son piezas grandes, con mucha más resina."},
+    alba: {per: {arquera: "rol-tropa", acolito: "rol-tropa", guardian_coro: "rol-tropa", lancero_loto: "rol-tropa", heraldo: "alba-elite", sanadora: "alba-elite", caballero: "alba-lider", serafin: "alba-jefe"}, hint: "Marca las que quieras: cada una tiene su precio según su tamaño."}
   };
   let sel = [], cur = null;
   const P = () => (typeof PRODUCTS !== "undefined" ? PRODUCTS : {});
@@ -184,6 +189,7 @@
   function lines() {
     const pk = cur && PICK[cur.id]; if (!pk || !sel.length) return [];
     const names = sel.map(i => cur.minis[i][1]), out = [], tag = n => (cur.name + ": " + n.join(", ")).slice(0, 300);
+    if (pk.per) { const m = {}; sel.forEach(i => { const id = pk.per[cur.minis[i][0]]; if (id && P()[id]) (m[id] = m[id] || []).push(cur.minis[i][1]); }); return Object.entries(m).map(([id, n]) => ({id, qty: n.length, opt: tag(n)})); }
     let rest = names;
     if (pk.pack && P()[pk.pack]) { while (rest.length >= pk.size) { out.push({id: pk.pack, qty: 1, opt: tag(rest.slice(0, pk.size))}); rest = rest.slice(pk.size); } }
     if (pk.three && P()[pk.three] && rest.length >= 3) { const k = Math.floor(rest.length / 3); out.push({id: pk.three, qty: k, opt: tag(rest.slice(0, 3 * k))}); rest = rest.slice(3 * k); }
