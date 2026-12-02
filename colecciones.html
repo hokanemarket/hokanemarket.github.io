@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-WMZakOCsoIZul1MTN+t9syKp8T4kEXA+bCngLpGHnGc=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-Ku5ii+iC7oslZZGQGfbzy4hS9wHktaQK8tiYWatjYRQ=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <meta charset="utf-8">
@@ -15,13 +15,13 @@
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Colecciones · Hokane">
-<meta property="og:description" content="Las cajas sorpresa de Hokane: figuras de resina en colecciones limitadas de seis figuras y una secreta.">
+<meta property="og:description" content="Las cajas sorpresa de Hokane: figuras de resina en colecciones limitadas. Próximamente.">
 <meta property="og:url" content="https://hokane.es/colecciones.html">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="description" content="Las cajas sorpresa de Hokane: figuras de resina en colecciones limitadas de seis figuras y una secreta.">
+<meta name="description" content="Las cajas sorpresa de Hokane: figuras de resina en colecciones limitadas. Próximamente.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="assets/styles.css?v=8">
@@ -31,8 +31,8 @@
 .boxcard .scene{width:100%;min-width:0}
 .fig{cursor:default}
 .fig:hover{transform:none}
-.fig.secret .art{background:#ecebe9}
-.fig .art canvas{width:100%;height:100%;display:block;border-radius:inherit}
+.fig.sil .art{background:#ecebe9}
+.fig.sil .art img{width:100%;height:100%;display:block;border-radius:inherit}
 </style>
 </head>
 <body data-page="colecciones">
@@ -41,7 +41,7 @@
   <div class="page-head">
     <div class="wrap">
       <h1>Colecciones</h1>
-      <p>Cada colección es una caja. Dentro hay una figura al azar entre siete diseños, y en algunas cajas aparece la secreta. Una caja nueva cada 2–3 meses.</p>
+      <p>Cada colección es una caja sorpresa de figuras de resina. Una caja nueva cada 2–3 meses.</p>
     </div>
   </div>
 
@@ -49,43 +49,7 @@
     <div class="wrap boxes" id="boxes"></div>
   </section>
 
-  <section id="c01">
-    <div class="wrap">
-      <div class="coll-top">
-        <div class="play rise">
-          <div id="playCube"></div>
-        </div>
-        <div class="panel rise">
-          <span class="label">Caja 01 · <b>Próximamente</b></span>
-          <h2>Los 7 pecados</h2>
-          <p class="soft">Hoki, el diablillo de Hokane, cae en los siete pecados capitales. Y la secreta se hace la buena.</p>
-          <div class="facts">
-            <div><span>Caja sorpresa</span><b class="num" data-price-of="c01-box">13 €</b></div>
-            <div><span>Colección completa</span><b class="num" data-price-of="c01-set">70 €</b></div>
-            <div><span>Tamaño</span><b>7–9 cm</b></div>
-            <div><span>Figura secreta</span><b class="num">1 de cada 12</b></div>
-          </div>
-          <div class="buy">
-            <div class="qty" aria-label="Cantidad de cajas">
-              <button type="button" data-step="-1" aria-label="Una menos">−</button>
-              <input id="boxQty" type="number" min="1" max="20" value="1" aria-label="Cajas">
-              <button type="button" data-step="1" aria-label="Una más">+</button>
-            </div>
-            <button class="btn" type="button" data-add="c01-box" data-qty-from="#boxQty">Reservar cajas <span class="arrow">→</span></button>
-          </div>
-          <button class="btn line" type="button" data-add="c01-set" style="justify-self:start">Colección completa · <span data-price-of="c01-set">70 €</span></button>
-          <p class="soft" style="font-size:.85rem">La colección completa trae las ocho figuras, la secreta incluida. Las reservas se envían en cuanto salga la colección.</p>
-        </div>
-      </div>
-
-      <div style="margin-top:72px">
-        <div style="margin-bottom:24px">
-          <h2 style="font-size:clamp(1.6rem,3vw,2.2rem)">Lo que puede salir</h2>
-        </div>
-        <div class="figs" id="figs"></div>
-      </div>
-    </div>
-  </section>
+  <section id="c01" hidden></section>
   <section style="padding-top:24px" hidden>
     <div class="wrap">
       <div class="mhead"><span class="label">Novedades</span><h2>Más figuras</h2></div>
@@ -94,49 +58,34 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=12"></script>
+<script src="assets/app.js?v=13"></script>
 <script>
 const C = COLLECTIONS[0];
-
-/* Cajas */
-document.getElementById("boxes").innerHTML = COLLECTIONS.map(c => c.status === "future"
-  ? `<div class="boxcard soon rise"><div class="scene">${cubeHTML(c.num, {ghost: true})}</div><div class="row"><h3>Caja ${c.num}</h3><span class="pill">Por anunciar</span></div><p class="soft" style="font-size:.95rem">${c.blurb}</p></div>`
-  : `<a class="boxcard rise" href="#${c.id}"><div class="scene">${cubeHTML(c.num)}</div><div class="row"><h3>Caja ${c.num} · ${c.name}</h3><span class="pill red">Próximamente</span></div><p class="soft" style="font-size:.95rem">${c.blurb}</p><div class="row"><span class="soft" style="font-size:.9rem">7 figuras + 1 secreta</span><b class="num">${c.boxPrice} €</b></div></a>`
-).join("");
-
-/* Lo que puede salir: todas en color; la secreta, solo su silueta en negro */
-const figs = document.getElementById("figs");
-C.figs.forEach((f, i) => {
-  const b = document.createElement("div"); b.className = "fig rise" + (f.secret ? " secret" : "");
-  b.innerHTML = `<div class="art">${f.secret ? "" : figArt(f, true)}</div><div class="row"><h3>${f.name}</h3><small class="num">${String(i + 1).padStart(2, "0")} / ${String(C.figs.length).padStart(2, "0")}</small></div><small>${f.secret ? "1 de cada 12 cajas" : f.desc}</small>`;
-  figs.appendChild(b);
-  if (f.secret) silhouette(f.img, b.querySelector(".art"));
-});
-function silhouette(src, host) {
-  const im = new Image();
-  im.onload = () => {
-    const c = document.createElement("canvas"); c.width = im.width; c.height = im.height;
-    const x = c.getContext("2d"); x.drawImage(im, 0, 0);
-    try {
-      const d = x.getImageData(0, 0, c.width, c.height), p = d.data;
-      const bg = (p[0] + p[1] + p[2]) / 3;
-      for (let k = 0; k < p.length; k += 4) {
-        const l = (p[k] + p[k + 1] + p[k + 2]) / 3;
-        const a = Math.max(0, Math.min(1, (bg - l - 32) / 10));
-        p[k] = p[k + 1] = p[k + 2] = 0; p[k + 3] = Math.round(a * 255);
-      }
-      x.putImageData(d, 0, 0); host.appendChild(c);
-    } catch (e) { host.innerHTML = '<span style="font-weight:800;font-size:2rem;color:#16171a">?</span>'; }
-  };
-  im.onerror = () => { host.innerHTML = '<span style="font-weight:800;font-size:2rem;color:#16171a">?</span>'; };
-  im.src = src;
+function renderBoxes() {
+  const open = !!(HK.hoki && HK.hoki.open);
+  document.getElementById("boxes").innerHTML = COLLECTIONS.map(c => c.status === "future"
+    ? `<div class="boxcard soon rise in"><div class="scene">${cubeHTML(c.num, {ghost: true})}</div><div class="row"><h3>Caja ${c.num}</h3><span class="pill">Por anunciar</span></div><p class="soft" style="font-size:.95rem">${c.blurb}</p></div>`
+    : `<${open ? 'a href="#' + c.id + '"' : "div"} class="boxcard rise in"><div class="scene">${cubeHTML(c.num)}</div><div class="row"><h3>Caja ${c.num}${open ? " · " + HK.esc(c.name) : ""}</h3><span class="pill red">Próximamente</span></div><p class="soft" style="font-size:.95rem">${HK.esc(c.blurb)}</p>${open ? (c.boxFootHtml || "") : ""}</${open ? "a" : "div"}>`
+  ).join("");
 }
+renderBoxes();
 
-/* Caja (solo imagen, el diseño final llegará) */
-document.getElementById("playCube").innerHTML = cubeHTML("01", {big: true, id: "cube"});
-
-/* Cantidad */
-document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { const i = document.getElementById("boxQty"); i.value = Math.min(20, Math.max(1, (parseInt(i.value, 10) || 1) + Number(b.dataset.step))); });
+/* Vista completa de la colección 01: solo para la cuenta de administrador */
+function renderHoki() {
+  const sec = document.getElementById("c01"); sec.innerHTML = HK.hoki.c01Html; sec.hidden = false;
+  renderBoxes();
+  document.getElementById("playCube").innerHTML = cubeHTML("01", {big: true, id: "cube"});
+  const figs = document.getElementById("figs");
+  C.figs.forEach((f, i) => {
+    const b = document.createElement("div"); b.className = "fig rise in" + (f.sil ? " sil" : "");
+    const art = f.sil && f.img ? `<img src="${HK.esc(f.img)}" alt="" style="object-fit:contain;padding:4%">` : figArt(f, true);
+    b.innerHTML = `<div class="art">${art}</div><div class="row"><h3>${HK.esc(f.name)}</h3><small class="num">${String(i + 1).padStart(2, "0")} / ${String(C.figs.length).padStart(2, "0")}</small></div><small>${HK.esc(f.note || f.desc)}</small>`;
+    figs.appendChild(b);
+  });
+  document.querySelectorAll("[data-step]").forEach(b => b.onclick = () => { const i = document.getElementById("boxQty"); i.value = Math.min(20, Math.max(1, (parseInt(i.value, 10) || 1) + Number(b.dataset.step))); });
+  if (HK.paintSales) { HK.paintSales(); HK.paintPrices(); }
+}
+if (HK.hoki && HK.hoki.open) renderHoki(); else document.addEventListener("hk:hoki", renderHoki, {once: true});
 </script>
 </body>
 </html>
