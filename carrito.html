@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-SizdQNgEI9UIcRho7UYhnMiMbcU3YSWvghnesClhgB8=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Carrito · Hokane</title>
 <meta name="description" content="Figuras de resina de Hokane: colecciones en caja sorpresa y minis de rol.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="canonical" href="https://hokane.es/carrito.html">
+<link rel="canonical" href="https://hokane.es/carrito">
 <meta name="theme-color" content="#16171a">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Carrito · Hokane">
 <meta property="og:description" content="Figuras de resina de Hokane: colecciones en caja sorpresa y minis de rol.">
-<meta property="og:url" content="https://hokane.es/carrito.html">
+<meta property="og:url" content="https://hokane.es/carrito">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=9">
+<link rel="stylesheet" href="assets/styles.css?v=12">
 </head>
 <body data-page="carrito">
 <header id="site-header"></header>
@@ -66,20 +70,20 @@
       <div class="empty" id="empty" hidden>
         <h2>Tu carrito está vacío</h2>
         <p class="soft">Echa un vistazo a las cajas o a las minis de rol.</p>
-        <div class="row-btns"><a class="btn" href="colecciones.html">Ver colecciones</a><a class="btn line" href="rol.html">Rol y wargames</a></div>
+        <div class="row-btns"><a class="btn" href="colecciones">Ver colecciones</a><a class="btn line" href="rol">Rol y wargames</a></div>
       </div>
       <div class="thanks" id="thanks">
         <h2>¡Gracias por tu pedido!</h2>
         <p class="soft" id="thanksNum"></p>
         <p class="soft">Te llegará la confirmación de PayPal por correo y te escribiremos cuando esté listo.</p>
         <p class="soft" id="thanksAcc"></p>
-        <a class="btn" href="index.html">Volver al inicio</a>
+        <a class="btn" href="./">Volver al inicio</a>
       </div>
     </div>
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 let shipId = CONFIG.shipping[0].id;
 const shipPrice = () => CONFIG.shipping.find(s => s.id === shipId).price;
@@ -118,7 +122,7 @@ function render() {
   document.getElementById("cartView").hidden = !items.length;
   document.getElementById("empty").hidden = !!items.length || document.getElementById("thanks").classList.contains("show");
   document.getElementById("lines").innerHTML = items.map(i => { const p = PRODUCTS[i.id], k = HK.esc(Cart.key(i));
-    return `<div class="cline"><div class="thumb">${p.thumb}</div><div><b>${p.name}</b>${i.opt ? `<br><small class="soft">${HK.esc(i.opt)}</small>` : ""}<br><button class="rm" type="button" data-rm="${k}">Quitar</button></div>
+    return `<div class="cline"><div class="thumb">${HK.esc(p.thumb)}</div><div><b>${HK.esc(p.name)}</b>${i.opt ? `<br><small class="soft">${HK.esc(i.opt)}</small>` : ""}<br><button class="rm" type="button" data-rm="${k}">Quitar</button></div>
       <div class="qty"><button type="button" data-q="${k}" data-d="-1" aria-label="Una menos">−</button><input value="${i.qty}" readonly aria-label="Cantidad"><button type="button" data-q="${k}" data-d="1" aria-label="Una más">+</button></div>
       <b class="num">${euro(p.price * i.qty)}</b></div>`; }).join("");
   document.getElementById("sub").textContent = euro(Cart.subtotal());
@@ -185,7 +189,7 @@ async function saveOrder(details, items, code) {
     if (error) throw error;
     const n = data && data[0] ? data[0].order_number : null;
     if (n) num.innerHTML = `Tu número de pedido es <b>HK-${String(n).padStart(4, "0")}</b>.`;
-    acc.innerHTML = session ? 'Puedes seguir su estado en <a href="cuenta.html">Mi cuenta</a>.' : '¿Quieres seguir tus pedidos? <a href="cuenta.html">Crea una cuenta</a> con el mismo correo y aparecerán en ella.';
+    acc.innerHTML = session ? 'Puedes seguir su estado en <a href="cuenta">Mi cuenta</a>.' : '¿Quieres seguir tus pedidos? <a href="cuenta">Crea una cuenta</a> con el mismo correo y aparecerán en ella.';
   } catch (e) {
     num.innerHTML = `Guarda este código de pago por si lo necesitas: <b>${HK.esc ? HK.esc(details.id) : details.id}</b>.`;
   }

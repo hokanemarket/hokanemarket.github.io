@@ -1,28 +1,32 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-D2jkdrs3aeMvdxj6RqI2zWqJu7Kqf4BA8ykxFCAhTHc=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta name="referrer" content="no-referrer">
+<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <meta charset="utf-8">
+<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Mi cuenta · Hokane</title>
 <meta name="description" content="Tu cuenta de Hokane: descuentos y novedades.">
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="canonical" href="https://hokane.es/cuenta.html">
+<link rel="canonical" href="https://hokane.es/cuenta">
 <meta name="theme-color" content="#16171a">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Mi cuenta · Hokane">
 <meta property="og:description" content="Tu cuenta de Hokane: descuentos y novedades.">
-<meta property="og:url" content="https://hokane.es/cuenta.html">
+<meta property="og:url" content="https://hokane.es/cuenta">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=9">
+<link rel="stylesheet" href="assets/styles.css?v=12">
 </head>
 <body data-page="cuenta">
 <header id="site-header"></header>
@@ -42,7 +46,7 @@
         <label>Correo<input type="email" id="aEmail" autocomplete="email" required></label>
         <label>Contraseña<input type="password" id="aPass" autocomplete="current-password" minlength="8" required></label>
         <label class="check" id="lMkt" hidden><input type="checkbox" id="aMkt"> <span>Quiero recibir descuentos y novedades de Hokane por correo. Me puedo dar de baja cuando quiera.</span></label>
-        <p class="soft" id="lLegal" hidden style="font-size:.88rem;margin:0">Al crear la cuenta aceptas la <a href="privacidad.html">política de privacidad</a>.</p>
+        <p class="soft" id="lLegal" hidden style="font-size:.88rem;margin:0">Al crear la cuenta aceptas la <a href="privacidad">política de privacidad</a>.</p>
         <button class="btn" type="submit" id="aGo">Entrar</button>
         <button class="linkbtn" type="button" id="aForgot">He olvidado mi contraseña</button>
         <div class="acc-note" id="aNote" role="status"></div>
@@ -78,7 +82,7 @@
           <div class="acc-note" id="meNote" role="status"></div>
           <hr class="sep">
           <div style="display:flex;gap:10px;flex-wrap:wrap">
-            <a class="btn line small" id="meAdmin" href="admin.html" hidden>Panel de administración</a>
+            <a class="btn line small" id="meAdmin" href="admin" hidden>Panel de administración</a>
             <button class="btn line small" type="button" id="meOut">Cerrar sesión</button>
           </div>
           <details>
@@ -105,7 +109,7 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=11"></script>
+<script src="assets/app.js?v=12"></script>
 <script>
 (async () => {
   await HK.whenSupa();
@@ -196,7 +200,7 @@
     $("meMkt").checked = !!me.marketing_opt_in;
     $("meAdmin").hidden = !me.is_admin;
     const nx = new URLSearchParams(location.search).get("next");
-    if (nx && /^[a-z0-9-]+\.html(\?[\w=&%.-]*)?$/i.test(nx)) { location.href = nx; return; }
+    if (nx && /^[a-z0-9-]+(\?[\w=&%.-]*)?$/i.test(nx)) { location.href = nx; return; }
     show("acMe");
     loadHistory();
   }
@@ -260,8 +264,8 @@
         <div class="hrow"><b>Tu encargo</b>${chip(x.status)}<span class="soft">${fecha(x.created_at)}</span>${x.quote ? `<b class="num" style="margin-left:auto">${euro(Number(x.quote))}</b>` : ""}</div>
         ${x.summary ? `<p style="margin:6px 0 0">${HK.esc(x.summary)}</p>` : ""}<p class="soft" style="margin:4px 0 0;white-space:pre-line">${HK.esc(x.details)}</p>
         ${x.admin_note ? `<p style="margin:6px 0 0"><b>Mensaje de Hokane:</b> ${HK.esc(x.admin_note)}</p>` : ""}
-        <p style="margin:10px 0 0"><a class="btn small" href="encargo.html?id=${x.id}">Ver encargo y chat</a></p>
-        ${has3d.has(x.id) && x.view_token ? `<p style="margin:10px 0 0"><a class="btn small" href="ver.html?t=${x.view_token}">Ver tu figura en 3D</a>${x.client_decision === "aprobado" ? ' <span class="st">✔ Aprobada</span>' : x.client_decision === "cambios" ? ' <span class="st">✎ Cambios enviados</span>' : ""}</p>` : ""}</div>`).join("") || '<p class="soft">No tienes encargos. Puedes pedir uno en <a href="encargos.html">Encargos</a> o una mini a medida en <a href="rol.html#a-medida">Minis</a>.</p>';
+        <p style="margin:10px 0 0"><a class="btn small" href="encargo?id=${x.id}">Ver encargo y chat</a></p>
+        ${has3d.has(x.id) && x.view_token ? `<p style="margin:10px 0 0"><a class="btn small" href="ver?t=${x.view_token}">Ver tu figura en 3D</a>${x.client_decision === "aprobado" ? ' <span class="st">✔ Aprobada</span>' : x.client_decision === "cambios" ? ' <span class="st">✎ Cambios enviados</span>' : ""}</p>` : ""}</div>`).join("") || '<p class="soft">No tienes encargos. Puedes pedir uno en <a href="encargos">Encargos</a> o una mini a medida en <a href="rol#a-medida">Minis</a>.</p>';
   }
   document.querySelectorAll("#acHist .acc-tabs [data-tab]").forEach(b => b.onclick = () => {
     document.querySelectorAll("#acHist .acc-tabs [data-tab]").forEach(x => x.setAttribute("aria-selected", x === b));
@@ -295,7 +299,7 @@
     if (!delArmed) { delArmed = true; $("meDel").textContent = "Pulsa otra vez para confirmar"; return; }
     const {error} = await db.rpc("delete_my_account");
     if (error) return note($("meNote"), ES(error.message));
-    await db.auth.signOut(); location.href = "index.html";
+    await db.auth.signOut(); location.href = "./";
   };
 
   let recovering = /type=recovery/.test(location.hash);
