@@ -1,23 +1,19 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-/T1A/NRkYTs3VjkwY4H7KY2fHyFWQkxuHl8bapjxwE4=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
-<meta name="referrer" content="strict-origin-when-cross-origin">
-<script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <meta charset="utf-8">
-<meta name="referrer" content="strict-origin-when-cross-origin">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Rol y wargames · Hokane</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="canonical" href="https://hokane.es/rol">
+<link rel="canonical" href="https://hokane.es/rol.html">
 <meta name="theme-color" content="#16171a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Rol y wargames · Hokane">
 <meta property="og:description" content="Minis de resina de 28–32 mm para rol y wargames: packs y personajes a medida.">
-<meta property="og:url" content="https://hokane.es/rol">
+<meta property="og:url" content="https://hokane.es/rol.html">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
@@ -25,7 +21,7 @@
 <meta name="description" content="Minis de resina de 28–32 mm para rol y wargames: packs y personajes a medida.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Grenze+Gotisch:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=12">
+<link rel="stylesheet" href="assets/styles.css?v=8">
 </head>
 <body data-page="rol">
 <header id="site-header"></header>
@@ -91,10 +87,10 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=12"></script>
-<script src="assets/vendor/three.min.js"></script>
-<script src="assets/vendor/GLTFLoader.js"></script>
-<script src="assets/vendor/meshopt_decoder.js"></script>
+<script src="assets/app.js?v=11"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/build/three.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/loaders/GLTFLoader.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/three@0.128.0/examples/js/libs/meshopt_decoder.js"></script>
 <script>
 const PACKS = [
   ["rol-grupo", "Cinco héroes a elegir entre los 14 de la colección.", "5 minis", "32 mm"],
@@ -114,6 +110,6 @@ F.addEventListener("input", calc);
 F.addEventListener("submit", e => { e.preventDefault(); const t = calc(); const v = el => (el.value || "").trim() || "(sin indicar)";
   openOrder(`Hola, quiero un personaje a medida:\n- Nombre: ${v(cName)}\n- Raza: ${v(cRace)}\n- Clase: ${v(cClass)}\n- Tamaño: ${cScale.value}\n- Arma, pose y detalles: ${v(cPose)}\n- Unidades: ${cQty.value || 1}\nPrecio orientativo: ${t} €\n\nMi nombre:\nCiudad y código postal para el envío:`, "mini", `Mini a medida: ${v(cName)} (${v(cRace)} ${v(cClass)}, ${cScale.value})`); });
 </script>
-<script src="assets/minis.js?v=21"></script>
+<script src="assets/minis.js?v=20"></script>
 </body>
 </html>
