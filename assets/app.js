@@ -15,28 +15,12 @@ const CONFIG = {
 
 /* ---------- Catálogo ---------- */
 const COLLECTIONS = [
-  {
-    id: "c01", num: "01", name: "Los 7 pecados", status: "soon",
-    blurb: "Hoki, el diablillo de Hokane, cae en los siete pecados capitales. Y la secreta se hace la buena.",
-    size: "7–9 cm", boxPrice: 13, setPrice: 70, secretOdds: 12, edition: "Limitada",
-    figs: [
-      {key: "pereza", name: "Pereza", desc: "Dormido en una nube que se derrite.", c: "#8aa0b3", img: "assets/hoki/pereza.webp"},
-      {key: "gula", name: "Gula", desc: "Una tarta más grande que él.", c: "#d6402a", img: "assets/hoki/gula.webp"},
-      {key: "avaricia", name: "Avaricia", desc: "Sentado sobre su tesoro, sin soltar el saco.", c: "#d4a73a", img: "assets/hoki/avaricia.webp"},
-      {key: "ira", name: "Ira", desc: "Rabieta contra su peluche, sobre el relleno.", c: "#d6402a", img: "assets/hoki/ira.webp"},
-      {key: "envidia", name: "Envidia", desc: "Se prueba unos cuernos de demonio grande.", c: "#6f8f4e", img: "assets/hoki/envidia.webp"},
-      {key: "vanidad", name: "Vanidad", desc: "Su espejo, su cojín y su lazo.", c: "#9a82c4", img: "assets/hoki/vanidad.webp"},
-      {key: "soberbia", name: "Soberbia", desc: "Capa, corona y la barbilla bien alta.", c: "#9b968e", img: "assets/hoki/soberbia.webp"},
-      {key: "virtud", name: "???", reveal: "Virtud", desc: "La figura secreta.", c: "#d6402a", secret: true, img: "assets/hoki/virtud.webp"}
-    ]
-  },
+  {id: "c01", num: "01", name: "Primera caja", status: "soon", blurb: "Nuestra primera caja sorpresa. La estamos terminando."},
   {id: "c02", num: "02", name: "Por anunciar", status: "future", blurb: "La segunda caja ya está en el taller."},
   {id: "c03", num: "03", name: "Por anunciar", status: "future", blurb: "Una colección nueva cada 2–3 meses."}
 ];
 
 const PRODUCTS = {
-  "c01-box": {name: "Caja sorpresa · Colección 01", price: 13, thumb: "01"},
-  "c01-set": {name: "Colección 01 completa (8 figuras)", price: 70, thumb: "01"},
   "rol-grupo": {name: "Grupo de aventureros (5 minis)", price: 9, thumb: "R"},
   "rol-goblin": {name: "Horda goblin (10 minis)", price: 16, thumb: "R"},
   "rol-nomuerta": {name: "Guardia no muerta (5 minis)", price: 9, thumb: "R"},
@@ -254,7 +238,7 @@ document.addEventListener("hk:data", () => { HK.paintSales(); HK.paintPrices(); 
 
 /* ---------- Conexión con la base de datos (cuentas, productos, ajustes) ---------- */
 HK.whenSupa = () => new Promise(r => HK.client ? r() : document.addEventListener("hk:supa", () => r(), {once: true}));
-if (!document.querySelector('script[src*="supa.js"]')) { const s = document.createElement("script"); s.src = "assets/supa.js?v=3"; s.async = true; document.head.appendChild(s); }
+if (!document.querySelector('script[src*="supa.js"]')) { const s = document.createElement("script"); s.src = "assets/supa.js?v=4"; s.async = true; document.head.appendChild(s); }
 
 /* ---------- Aparición al hacer scroll ---------- */
 window.addEventListener("DOMContentLoaded", () => {

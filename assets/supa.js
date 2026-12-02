@@ -102,4 +102,28 @@
     HK.refresh().catch(err => console.warn("Hokane: se usan los datos guardados.", err && err.message));
   }
   document.dispatchEvent(new CustomEvent("hk:supa"));
+
+  /* Colección 01: solo la ve la cuenta de administrador (los datos están en un almacén privado) */
+  HK.hoki = {open: false};
+  HK.hokiReady = (async () => {
+    try {
+      if (!HK.ok) return false;
+      const db = await HK.client();
+      const {data: {session}} = await db.auth.getSession();
+      if (!session) return false;
+      const {data: me} = await db.from("profiles").select("is_admin").eq("id", session.user.id).maybeSingle();
+      if (!me || !me.is_admin) return false;
+      const {data: blob, error} = await db.storage.from("hoki-privado").download("hoki-v2.json");
+      if (error || !blob) return false;
+      const h = JSON.parse(await blob.text());
+      const files = [...new Set([h.hero && h.hero.img, ...(h.figs || []).map(f => f.img)].filter(Boolean))];
+      const {data: urls} = await db.storage.from("hoki-privado").createSignedUrls(files, 3600);
+      const u = {}; (urls || []).forEach(x => { if (x.signedUrl) u[x.path] = x.signedUrl; });
+      const c = COLLECTIONS[0];
+      Object.assign(c, h.collection || {}, {status: "soon", boxFootHtml: h.box_foot_html || "", figs: (h.figs || []).map(f => ({...f, img: u[f.img] || ""}))});
+      Object.assign(HK.hoki, {open: true, c01Html: h.c01_html || "", stageHtml: h.index_stage_html || "", panelHtml: h.index_panel_html || "", heroUrl: u[h.hero && h.hero.img] || ""});
+      document.dispatchEvent(new CustomEvent("hk:hoki"));
+      return true;
+    } catch (e) { return false; }
+  })();
 })();
