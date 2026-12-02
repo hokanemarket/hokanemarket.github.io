@@ -184,7 +184,8 @@ document.addEventListener("click", e => {
 function toast(msg, withLink) {
   let t = document.querySelector(".toast");
   if (!t) { t = document.createElement("div"); t.className = "toast"; t.setAttribute("role", "status"); document.body.appendChild(t); }
-  t.innerHTML = msg + (withLink ? ' · <a href="carrito.html">Ver carrito</a>' : "");
+  t.textContent = String(msg);
+  if (withLink) { const a = document.createElement("a"); a.href = "carrito.html"; a.textContent = "Ver carrito"; t.append(" · ", a); }
   t.classList.add("show"); clearTimeout(t._h); t._h = setTimeout(() => t.classList.remove("show"), 2600);
 }
 
@@ -253,7 +254,7 @@ document.addEventListener("hk:data", () => { HK.paintSales(); HK.paintPrices(); 
 
 /* ---------- Conexión con la base de datos (cuentas, productos, ajustes) ---------- */
 HK.whenSupa = () => new Promise(r => HK.client ? r() : document.addEventListener("hk:supa", () => r(), {once: true}));
-if (!document.querySelector('script[src*="supa.js"]')) { const s = document.createElement("script"); s.src = "assets/supa.js?v=2"; s.async = true; document.head.appendChild(s); }
+if (!document.querySelector('script[src*="supa.js"]')) { const s = document.createElement("script"); s.src = "assets/supa.js?v=3"; s.async = true; document.head.appendChild(s); }
 
 /* ---------- Aparición al hacer scroll ---------- */
 window.addEventListener("DOMContentLoaded", () => {

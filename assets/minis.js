@@ -57,6 +57,17 @@
     ["dragon", "Aullador, dragón de tormenta", "Alas extendidas y cola enroscada. Pieza de vitrina."],
     ["ogro", "Gorrak Machacahuesos", "Músculo, mala leche y una maza llena de pinchos."]
    ]});
+  CATS.push({id: "alba", name: "Alba Quebrada", desc: "Una orden de ángeles de aureola rota: arqueras, lanceros, heraldos y su serafín. Estética de catedral gótica.", scale: "32–100 mm", dir: "modelos/alba/", v: 1, hd: true, fit: 52,
+   minis: [
+    ["arquera", "Arquera de la Aurora", "Tropa · 32 mm. Arco de pétalos y corona de flores."],
+    ["acolito", "Querubín Portero", "Tropa · 32 mm. Llave gigante y rueda de ojos a la espalda."],
+    ["guardian_coro", "Guardián del Coro", "Tropa · 32 mm. Espada, escudo de vitral y plumas en el yelmo."],
+    ["lancero_loto", "Lancero del Loto", "Tropa · 32 mm. Lanza de loto y capa larga."],
+    ["heraldo", "Heraldo del Alba", "Élite · 40 mm. Trompeta de lirio y seis alas."],
+    ["sanadora", "Sanadora del Incensario", "Élite · 40 mm. Incensario con humo y corona de loto."],
+    ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
+    ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
+   ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
   function mergeDb() {
