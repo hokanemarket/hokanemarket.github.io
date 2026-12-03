@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-kfzHVnHmGIaT4I7z7pFSSG2HWiEojfixWFeI8q6t3Qs=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-BsoTcZSpyz9tGOwsFdxVu6xdlADcLKv3J6CLq4/+hfc=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <meta charset="utf-8">
@@ -87,7 +87,8 @@
 let shipId = CONFIG.shipping[0].id;
 const shipPrice = () => CONFIG.shipping.find(s => s.id === shipId).price;
 let coupon = null; try { coupon = JSON.parse(localStorage.getItem("hk-coupon") || "null"); } catch (e) {}
-const discount = () => coupon ? Math.round(Cart.subtotal() * coupon.percent) / 100 : 0;
+const couponOk = () => !!coupon && Cart.subtotal() >= (coupon.min || 0);
+const discount = () => couponOk() ? Math.round(Cart.subtotal() * coupon.percent) / 100 : 0;
 const total = () => Math.max(0, Cart.subtotal() - discount()) + shipPrice();
 const live = () => Cart.items().filter(i => PRODUCTS[i.id]);
 
@@ -126,7 +127,10 @@ function render() {
       <b class="num">${euro(p.price * i.qty)}</b></div>`; }).join("");
   document.getElementById("sub").textContent = euro(Cart.subtotal());
   document.getElementById("discRow").hidden = !coupon;
-  if (coupon) { document.getElementById("disc").textContent = "−" + euro(discount()); document.getElementById("discCode").textContent = `(${coupon.code}, ${coupon.percent} %)`; }
+  if (coupon) {
+    document.getElementById("disc").textContent = couponOk() ? "−" + euro(discount()) : "—";
+    document.getElementById("discCode").textContent = couponOk() ? `(${coupon.code}, ${coupon.percent} %)` : `(${coupon.code}: desde ${euro(coupon.min)} de pedido)`;
+  }
   document.getElementById("total").textContent = euro(total());
 }
 document.getElementById("lines").addEventListener("click", e => {
@@ -151,21 +155,22 @@ HK.whenSupa().then(async () => {
       const {data, error} = await db.rpc("check_coupon", {p_code: code});
       if (error) throw error;
       if (!data) { say("Ese código no existe o ha caducado."); return; }
-      coupon = {code, percent: data}; try { localStorage.setItem("hk-coupon", JSON.stringify(coupon)); } catch (e) {}
-      say(`Descuento del ${data} % aplicado.`, true); inp.value = ""; render();
+      const {data: mn} = await db.rpc("coupon_min", {p_code: code});
+      coupon = {code, percent: data, min: Number(mn) || 0}; try { localStorage.setItem("hk-coupon", JSON.stringify(coupon)); } catch (e) {}
+      say(couponOk() ? `Descuento del ${data} % aplicado.` : `Código válido: el ${data} % se aplica en pedidos desde ${euro(coupon.min)}.`, couponOk()); inp.value = ""; render();
     } catch (e) { say("No se ha podido comprobar el código. Prueba otra vez."); }
   }
   document.getElementById("couponGo").onclick = apply;
   inp.addEventListener("keydown", e => { if (e.key === "Enter") { e.preventDefault(); apply(); } });
   // vuelve a comprobar el cupón guardado por si lo han pausado
-  if (coupon) { try { const db = await HK.client(); const {data} = await db.rpc("check_coupon", {p_code: coupon.code}); if (data !== coupon.percent) { coupon = data ? {code: coupon.code, percent: data} : null; try { localStorage.setItem("hk-coupon", JSON.stringify(coupon)); } catch (e) {} render(); } } catch (e) {} }
+  if (coupon) { try { const db = await HK.client(); const {data} = await db.rpc("check_coupon", {p_code: coupon.code}); const {data: mn} = data ? await db.rpc("coupon_min", {p_code: coupon.code}) : {data: 0}; if (data !== coupon.percent || (Number(mn) || 0) !== (coupon.min || 0)) { coupon = data ? {code: coupon.code, percent: data, min: Number(mn) || 0} : null; try { localStorage.setItem("hk-coupon", JSON.stringify(coupon)); } catch (e) {} render(); } } catch (e) {} }
 });
 document.getElementById("couponRm").onclick = () => { coupon = null; try { localStorage.removeItem("hk-coupon"); } catch (e) {} render(); };
 
 function orderText() {
   const lines = live().map(i => `- ${i.qty} × ${PRODUCTS[i.id].name} (${euro(PRODUCTS[i.id].price * i.qty)})`).join("\n");
   const s = CONFIG.shipping.find(x => x.id === shipId);
-  return `Hola, quiero hacer este pedido:\n${lines}\nEntrega: ${s.label} (${s.price ? euro(s.price) : "gratis"})\n${coupon ? `Cupón: ${coupon.code} (−${euro(discount())})\n` : ""}Total: ${euro(total())}\n\nMi nombre:\nDirección de envío (si aplica):`;
+  return `Hola, quiero hacer este pedido:\n${lines}\nEntrega: ${s.label} (${s.price ? euro(s.price) : "gratis"})\n${couponOk() ? `Cupón: ${coupon.code} (−${euro(discount())})\n` : ""}Total: ${euro(total())}\n\nMi nombre:\nDirección de envío (si aplica):`;
 }
 document.getElementById("mailOrder").onclick = () => openOrder(orderText());
 
