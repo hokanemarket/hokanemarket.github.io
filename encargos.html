@@ -1,22 +1,23 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-XQJby/9NMRObxqJ2vVyPoqDJxIp8vweiWQqhm0nZjrA=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-Na3Mmox7hPTswKjk9E99L8Dt3b3tR8g5wgQn5NTvweY=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
+<script src="assets/clean-url.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Encargos · Hokane</title>
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="canonical" href="https://hokane.es/encargos.html">
+<link rel="canonical" href="https://hokane.es/encargos">
 <meta name="theme-color" content="#16171a">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Encargos · Hokane">
 <meta property="og:description" content="Figuras de resina por encargo, de 10 a más de 35 cm, sin pintar o pintadas a mano.">
-<meta property="og:url" content="https://hokane.es/encargos.html">
+<meta property="og:url" content="https://hokane.es/encargos">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
@@ -85,12 +86,12 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 const EP = [[30, 60], [55, 120], [90, 190], [null, null]], ES = ["hasta 15 cm", "15–25 cm", "25–35 cm", "más de 35 cm"];
 const eCalc = () => { const p = EP[eSize.value][ePaint.value]; eTotal.textContent = p ? `desde ${p} €` : "a presupuesto"; return p; };
 document.getElementById("encCalc").addEventListener("change", eCalc);
-document.getElementById("encCalc").addEventListener("submit", e => { e.preventDefault(); location.href = "nuevo-encargo.html"; });
+document.getElementById("encCalc").addEventListener("submit", e => { e.preventDefault(); location.href = "nuevo-encargo"; });
 </script>
 </body>
 </html>

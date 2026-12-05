@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-lXczqJJKd6BSZn6EH0nKgVoWZpPt2EOwGMjIhJyGoTU=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-WMZjf0ygaGXxC17JlSY/519R0K5RHpJdmqNOlYeGGu8=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
+<script src="assets/clean-url.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Administración · Hokane</title>
@@ -11,14 +12,14 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="canonical" href="https://hokane.es/admin.html">
+<link rel="canonical" href="https://hokane.es/admin">
 <meta name="theme-color" content="#16171a">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Administración · Hokane">
 <meta property="og:description" content="Tu cuenta de Hokane: descuentos y novedades.">
-<meta property="og:url" content="https://hokane.es/admin.html">
+<meta property="og:url" content="https://hokane.es/admin">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
@@ -34,7 +35,7 @@
   <section style="padding-top:32px">
     <div class="wrap">
       <p class="soft" id="adLoading">Comprobando acceso…</p>
-      <div class="acc-card narrow" id="adNo" hidden><p style="margin:0" id="adNoMsg"></p><a class="btn" href="cuenta.html" style="justify-self:start">Ir a mi cuenta</a></div>
+      <div class="acc-card narrow" id="adNo" hidden><p style="margin:0" id="adNoMsg"></p><a class="btn" href="cuenta" style="justify-self:start">Ir a mi cuenta</a></div>
 
       <div id="adApp" hidden>
         <div class="acc-tabs" role="tablist">
@@ -104,7 +105,7 @@
         <div data-pane="m3d" hidden style="display:grid;gap:16px;margin-top:18px">
           <form class="acc-card" id="mForm" novalidate>
             <h2 style="font-size:1.3rem;margin:0">Añadir una mini al visor 3D</h2>
-            <p class="soft" style="margin:0;font-size:.92rem">Aparece en la página de <a href="rol.html">Minis</a>, dentro de su categoría, girando como las demás. Se ve en gris resina aunque el modelo tenga color.</p>
+            <p class="soft" style="margin:0;font-size:.92rem">Aparece en la página de <a href="rol">Minis</a>, dentro de su categoría, girando como las demás. Se ve en gris resina aunque el modelo tenga color.</p>
             <div class="adm-two">
               <label>Categoría
                 <select id="mCat"><option value="goblins">Horda goblin</option><option value="aventureros">Grupo de aventureros</option><option value="nomuertos">Guardia no muerta</option><option value="monstruos">Monstruos y jefes</option></select>
@@ -167,7 +168,7 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 (async () => {
   await HK.whenSupa();
@@ -452,7 +453,7 @@
         <b>Chat con el cliente</b>
         <div style="display:grid;gap:6px;max-height:260px;overflow:auto">${ms.map(m => `<div style="justify-self:${m.sender === "admin" ? "end" : "start"};max-width:85%;border:1px solid var(--line);border-radius:12px;padding:8px 10px"><small class="soft">${m.sender === "admin" ? "Tú" : "Cliente"} · ${fecha(m.created_at)}</small><div style="white-space:pre-line">${esc(m.body)}${m.link ? " 🔗 enlace 3D" : ""}</div></div>`).join("") || '<span class="soft">Sin mensajes todavía.</span>'}</div>
         <textarea class="adm-mini" data-mtext maxlength="2000" placeholder="Escribe al cliente (le llegará un correo, como mucho uno cada 30 min)" style="min-height:64px"></textarea>
-        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-msend="${q.id}">Enviar mensaje</button>${has3d ? `<button class="btn line small" type="button" data-msend3d="${q.id}" data-link="https://hokane.es/ver.html?t=${q.view_token}">Enviar mensaje con el 3D</button>` : ""}</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn small" type="button" data-msend="${q.id}">Enviar mensaje</button>${has3d ? `<button class="btn line small" type="button" data-msend3d="${q.id}" data-link="https://hokane.es/ver?t=${q.view_token}">Enviar mensaje con el 3D</button>` : ""}</div>
         <span class="acc-note" data-cnote></span></div>`;
     };
     const vOK = !mm.error;
@@ -460,7 +461,7 @@
     const feedOf = id => (ff.data || []).filter(f => f.request_id === id);
     const viewer = q => {
       if (!vOK) return `<p class="soft" style="margin:12px 0 0;font-size:.85rem">Visor 3D desactivado: ejecuta <b>6_visor.sql</b> en Supabase para activarlo.</p>`;
-      const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "ver.html?t=" + q.view_token;
+      const link = location.origin + location.pathname.replace(/[^/]*$/, "") + "ver?t=" + q.view_token;
       const ms = modelsOf(q.id), fb = feedOf(q.id);
       return `<div style="margin-top:12px;border-top:1px solid var(--line);padding-top:12px;display:grid;gap:10px">
         <div class="hrow"><b>Visor 3D</b>${q.client_decision === "aprobado" ? '<span class="st">✔ El cliente lo ha aprobado</span>' : q.client_decision === "cambios" ? '<span class="st warn">✎ El cliente pide cambios</span>' : ""}</div>

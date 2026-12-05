@@ -1,5 +1,9 @@
 User-agent: *
 Allow: /
+Disallow: /carrito$
+Disallow: /ver$
+Disallow: /encargo$
+Disallow: /nuevo-encargo$
 Disallow: /carrito.html
 Disallow: /ver.html
 Disallow: /encargo.html

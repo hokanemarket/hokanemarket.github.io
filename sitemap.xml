@@ -1,9 +1,9 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
   <url><loc>https://hokane.es/</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://hokane.es/colecciones.html</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://hokane.es/rol.html</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://hokane.es/encargos.html</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://hokane.es/ayuda.html</loc><lastmod>2026-11-29</lastmod></url>
-  <url><loc>https://hokane.es/privacidad.html</loc></url>
+  <url><loc>https://hokane.es/colecciones</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hokane.es/rol</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hokane.es/encargos</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hokane.es/ayuda</loc><lastmod>2026-11-29</lastmod></url>
+  <url><loc>https://hokane.es/privacidad</loc></url>
 </urlset>

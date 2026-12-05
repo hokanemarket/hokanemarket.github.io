@@ -1,9 +1,10 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-1XRQXDiG5sWA06Bwl0wibILrKIEBl+TNftbFlzYMw+Y=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-/X9i00rLcdL3gYbUUzUFZuSTZ+hE1jlfrZ1vWQZxOuE=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="no-referrer">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
+<script src="assets/clean-url.js"></script>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Tu encargo · Hokane</title>
@@ -11,14 +12,14 @@
 <link rel="icon" href="assets/favicon.svg" type="image/svg+xml">
 <link rel="icon" href="assets/favicon-32.png" sizes="32x32" type="image/png">
 <link rel="apple-touch-icon" href="assets/apple-touch-icon.png">
-<link rel="canonical" href="https://hokane.es/encargo.html">
+<link rel="canonical" href="https://hokane.es/encargo">
 <meta name="theme-color" content="#16171a">
 <meta name="robots" content="noindex">
 <meta property="og:type" content="website">
 <meta property="og:site_name" content="Hokane">
 <meta property="og:title" content="Tu encargo · Hokane">
 <meta property="og:description" content="Sigue tu encargo y habla con Hokane.">
-<meta property="og:url" content="https://hokane.es/encargo.html">
+<meta property="og:url" content="https://hokane.es/encargo">
 <meta property="og:image" content="https://hokane.es/assets/og.png">
 <meta property="og:image:width" content="1200"><meta property="og:image:height" content="630">
 <meta property="og:locale" content="es_ES">
@@ -36,7 +37,7 @@
       <p class="soft" id="eLoading">Cargando…</p>
       <div class="acc-card" id="eLogin" hidden>
         <p style="margin:0">Entra con tu cuenta para ver tu encargo.</p>
-        <a class="btn" id="eLoginBtn" href="cuenta.html">Entrar</a>
+        <a class="btn" id="eLoginBtn" href="cuenta">Entrar</a>
       </div>
       <p class="notice" id="eNew" hidden>¡Encargo recibido! Te hemos enviado un correo de confirmación. Aquí abajo puedes escribirnos cuando quieras.</p>
       <div class="acc-card" id="eCard" hidden></div>
@@ -53,7 +54,7 @@
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=13"></script>
+<script src="assets/app.js?v=14"></script>
 <script>
 (async () => {
   const $ = id => document.getElementById(id), esc = HK.esc || (s => s);
@@ -65,7 +66,7 @@
   if (!HK.ok || !id) { $("eLoading").textContent = "No se ha encontrado el encargo."; return; }
   const db = await HK.client();
   const {data: {session}} = await db.auth.getSession();
-  if (!session) { $("eLoading").hidden = true; $("eLogin").hidden = false; $("eLoginBtn").href = "cuenta.html?next=" + encodeURIComponent("encargo.html?id=" + id); return; }
+  if (!session) { $("eLoading").hidden = true; $("eLogin").hidden = false; $("eLoginBtn").href = "cuenta?next=" + encodeURIComponent("encargo?id=" + id); return; }
   const {data: r} = await db.from("custom_requests").select("*").eq("id", id).maybeSingle();
   $("eLoading").hidden = true;
   if (!r) { $("eLoading").hidden = false; $("eLoading").textContent = "No hemos encontrado este encargo en tu cuenta."; return; }
@@ -80,7 +81,7 @@
     <p class="soft" style="margin:0;white-space:pre-line">${esc(r.details)}</p>
     ${refs.length ? `<div style="display:flex;gap:8px;flex-wrap:wrap">${refs.map(u => `<a href="${esc(u)}" target="_blank" rel="noopener"><img src="${esc(u)}" alt="Referencia" style="height:72px;border-radius:8px"></a>`).join("")}</div>` : ""}
     ${r.admin_note ? `<p style="margin:0"><b>Nota de Hokane:</b> ${esc(r.admin_note)}</p>` : ""}
-    ${(models || []).length && r.view_token ? `<a class="btn small" href="ver.html?t=${r.view_token}">Ver tu figura en 3D</a>` : ""}`;
+    ${(models || []).length && r.view_token ? `<a class="btn small" href="ver?t=${r.view_token}">Ver tu figura en 3D</a>` : ""}`;
   $("eChat").hidden = false;
   let last = "";
   async function load() {
