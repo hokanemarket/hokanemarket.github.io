@@ -5,7 +5,7 @@
   function media(kind) {
     var base = kind === "real" ? "assets/caja" : "assets/misterio";
     var alt = kind === "real" ? "Caja 01 de Hokane: Hoki, Los 7 pecados" : "Próxima caja de Hokane: sorpresa";
-    return '<video src="' + base + '_giro.mp4" poster="' + base + '_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="' + alt + '" style="width:100%;height:100%;object-fit:cover;border-radius:inherit;display:block"></video>';
+    return '<video src="' + base + '_giro.mp4" poster="' + base + '_poster.jpg" autoplay muted loop playsinline preload="metadata" aria-label="' + alt + '" style="width:100%;height:100%;object-fit:cover;object-position:50% 62%;border-radius:inherit;display:block"></video>';
   }
   function paint() {
     var cards = box.querySelectorAll(".boxcard");
