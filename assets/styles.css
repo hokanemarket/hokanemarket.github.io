@@ -400,3 +400,16 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
 .steps li.done::before{background:#3e8e47}
 .st.mine{background:color-mix(in srgb,var(--accent) 14%,transparent);color:var(--accent)}
 @media (max-width:860px){.acc-layout{grid-template-columns:1fr}.acc-side{position:static}}
+
+/* Cinta de categorías en Wargames: tarjetas con una figura girando, en bucle */
+.mcats.cinta{display:block;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
+.cinta-track{display:flex;gap:14px;width:max-content;padding:6px 0;will-change:transform}
+.mcat.mcard{flex:0 0 210px;height:300px;padding:0;position:relative;overflow:hidden;display:block;background:radial-gradient(circle at 50% 40%,var(--paper),var(--stone))}
+.mcard canvas{position:absolute;left:0;right:0;top:26px;bottom:58px;width:100%;height:calc(100% - 84px);display:block}
+.mcard .mcat-top{position:absolute;top:12px;left:14px;right:14px;z-index:1}
+.mcard b{position:absolute;left:14px;right:14px;bottom:14px;z-index:1;font-size:1.1rem;line-height:1.15}
+.mcat.mcard.soon{opacity:.55}
+/* tipografía de Wargames (la del título "Rol y wargames") en la cinta y sus títulos */
+.mcard b,.mhead h2,#catsTitle,.mcats-title{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:0}
+.mcard b{font-size:1.45rem;line-height:1.05}
+#miniGal h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:0}

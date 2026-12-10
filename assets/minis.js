@@ -57,7 +57,7 @@
     ["dragon", "Aullador, dragón de tormenta", "Alas extendidas y cola enroscada. Pieza de vitrina."],
     ["ogro", "Gorrak Machacahuesos", "Músculo, mala leche y una maza llena de pinchos."]
    ]});
-  CATS.push({id: "alba", name: "Alba Quebrada", desc: "Una orden de ángeles de aureola rota: arqueras, lanceros, heraldos y su serafín. Estética de catedral gótica.", scale: "32–100 mm", dir: "modelos/alba/", v: 2, hd: true, fit: 52,
+  CATS.push({id: "alba", name: "Alba Quebrada", desc: "Una orden de ángeles de aureola rota: arqueras, lanceros, heraldos y su serafín. Estética de catedral gótica.", scale: "32–100 mm", dir: "modelos/alba/", v: 1, hd: true, fit: 52,
    minis: [
     ["arquera", "Arquera de la Aurora", "Tropa · 32 mm. Arco de pétalos y corona de flores."],
     ["acolito", "Querubín Portero", "Tropa · 32 mm. Llave gigante y rueda de ojos a la espalda."],
@@ -85,16 +85,45 @@
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const has3D = !!(window.THREE && THREE.GLTFLoader);
 
-  const paintCats = () => catsEl.innerHTML = CATS.map(c => `<button type="button" class="mcat${c.soon ? " soon" : ""}" data-cat="${c.id}" ${c.soon ? "disabled" : ""}>
-    <span class="mcat-top"><span>${c.soon ? "Próximamente" : c.minis.length + (c.minis.length === 1 ? " modelo" : " modelos")}</span><span>${c.scale}</span></span>
-    <b>${c.name}</b><small>${c.desc}</small></button>`).join("");
+  let cardViewers = [], cintaOff = 0, cintaPause = false, cintaInit = false;
+  const REP = {alba: "serafin"};   // figura que se ve girando en la tarjeta de cada categoría (por defecto, la primera)
+  const paintCats = () => {
+    cardViewers.forEach(v => v.dispose()); cardViewers = [];
+    const card = c => `<button type="button" class="mcat mcard${c.soon ? " soon" : ""}" data-cat="${c.id}" ${c.soon ? "disabled" : ""}>${(has3D && !c.soon) ? `<canvas width="420" height="560" aria-hidden="true"></canvas>` : ""}<span class="mcat-top"><span>${c.soon ? "Próximamente" : c.minis.length + (c.minis.length === 1 ? " modelo" : " modelos")}</span><span>${c.scale}</span></span><b>${c.name}</b></button>`;
+    const h = CATS.map(card).join("");
+    catsEl.classList.add("cinta");
+    catsEl.innerHTML = `<div class="cinta-track">${h}${h}</div>`;
+    const kids = [].slice.call(catsEl.firstChild.children), n = CATS.length;
+    CATS.forEach((c, i) => {
+      if (c.soon || !has3D) return;
+      const cv = kids[i].querySelector("canvas"); cv._m = kids[i + n].querySelector("canvas");
+      let ri = REP[c.id] ? c.minis.findIndex(m => m[0] === REP[c.id]) : 0; if (ri < 0) ri = 0;
+      const m = c.minis[ri];
+      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true) : viewer(cv, c.dir + m[0] + ".glb?v=" + (c.v || 1), c.fit, false, true));
+    });
+    if (!cintaInit) {
+      cintaInit = true;
+      catsEl.addEventListener("mouseenter", () => { cintaPause = true; }); catsEl.addEventListener("mouseleave", () => { cintaPause = false; });
+      catsEl.addEventListener("touchstart", () => { cintaPause = true; }, {passive: true});
+      catsEl.addEventListener("touchend", () => setTimeout(() => { cintaPause = false; }, 2500), {passive: true});
+      let last = performance.now();
+      (function tick(t) {
+        requestAnimationFrame(tick);
+        const dt = Math.min(t - last, 50); last = t;
+        const tr = catsEl.firstChild; if (!tr || !tr.scrollWidth) return;
+        const half = tr.scrollWidth / 2;
+        if (!cintaPause && !REDUCE && half > 0) { cintaOff += dt * .035; if (cintaOff >= half) cintaOff -= half; }
+        tr.style.transform = "translateX(" + (-cintaOff) + "px)";
+      })(last);
+    }
+  };
   paintCats();
 
   let viewers = [];
   function stopAll() { viewers.forEach(v => v.dispose()); viewers = []; }
 
-  function viewer(canvas, url, fitH, zoomable) {
-    const r = new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
+  function viewer(canvas, url, fitH, zoomable, shared) {
+    const r = shared ? (window._hkSR || (window._hkSR = new THREE.WebGLRenderer({antialias: true, alpha: true}))) : new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     if (r.outputEncoding !== undefined) r.outputEncoding = THREE.sRGBEncoding;
     const s = new THREE.Scene(), cam = new THREE.PerspectiveCamera(30, 1, 1, 1000);
@@ -131,16 +160,16 @@
       if (visible) {
         if (drag === null) { vel *= .94; rot += vel + (REDUCE ? 0 : .008); }
         holder.rotation.y = rot; r.render(s, cam);
+        if (shared) { [canvas, canvas._m].forEach(cv => { if (!cv) return; const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(r.domElement, 0, 0, cv.width, cv.height); }); }
       }
       requestAnimationFrame(loop);
     })();
-    return {zoom(d) { setZ(zf * (d > 0 ? .8 : 1.25)); }, dispose() { alive = false; io.disconnect(); removeEventListener("resize", fit); r.dispose(); }};
+    return {zoom(d) { setZ(zf * (d > 0 ? .8 : 1.25)); }, dispose() { alive = false; io.disconnect(); removeEventListener("resize", fit); if (!shared) r.dispose(); }};
   }
 
   function offers(c, pk) {
     const P = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {}), e = n => (typeof euro === "function") ? euro(n) : n + " €", it = [];
     if (!pk) return "";
-    if (pk.per) { const seen = [], ids = Object.values(pk.per).filter(x => P[x] && !seen.includes(x) && seen.push(x)); return ids.length ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem">${ids.sort((a, b) => P[a].price - P[b].price).map(x => `<b>${P[x].short || P[x].name}</b> ${e(P[x].price)}`).join(" · ")}</p>` : ""; }
     const one = P[pk.single], three = P[pk.three], pack = P[c.pack];
     if (one) it.push(`<b>Suelta</b> ${e(one.price)}`);
     if (three) it.push(`<b>3 sueltas</b> ${e(three.price)}`);
@@ -177,11 +206,7 @@
   const PICK = {
     aventureros: {pack: "rol-grupo", size: 5, single: "rol-suelta", hint: "Marca 5 héroes para el pack, o los que quieras sueltos."},
     goblins: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."},
-    nomuertos: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."},
-    acorazados: {per: {soldado: "rol-tropa", capitan: "rol-suelta", artillero: "rol-suelta", veterano: "rol-jefe"}, hint: "Marca las que quieras: cada una tiene su precio según su rango."},
-    cripta: {per: {guardian: "rol-tropa", rey: "rol-suelta", osario: "rol-suelta", automata: "rol-jefe"}, hint: "Marca las que quieras: cada una tiene su precio según su rango."},
-    monstruos: {per: {ogro: "mon-ogro", dragon_jefe: "mon-dragon-ceniza", dragon: "mon-dragon-tormenta"}, hint: "Marca las que quieras. Son piezas grandes, con mucha más resina."},
-    alba: {per: {arquera: "rol-tropa", acolito: "rol-tropa", guardian_coro: "rol-tropa", lancero_loto: "rol-tropa", heraldo: "alba-elite", sanadora: "alba-elite", caballero: "alba-lider", serafin: "alba-jefe"}, hint: "Marca las que quieras: cada una tiene su precio según su tamaño."}
+    nomuertos: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."}
   };
   let sel = [], cur = null;
   const P = () => (typeof PRODUCTS !== "undefined" ? PRODUCTS : {});
@@ -189,7 +214,6 @@
   function lines() {
     const pk = cur && PICK[cur.id]; if (!pk || !sel.length) return [];
     const names = sel.map(i => cur.minis[i][1]), out = [], tag = n => (cur.name + ": " + n.join(", ")).slice(0, 300);
-    if (pk.per) { const m = {}; sel.forEach(i => { const id = pk.per[cur.minis[i][0]]; if (id && P()[id]) (m[id] = m[id] || []).push(cur.minis[i][1]); }); return Object.entries(m).map(([id, n]) => ({id, qty: n.length, opt: tag(n)})); }
     let rest = names;
     if (pk.pack && P()[pk.pack]) { while (rest.length >= pk.size) { out.push({id: pk.pack, qty: 1, opt: tag(rest.slice(0, pk.size))}); rest = rest.slice(pk.size); } }
     if (pk.three && P()[pk.three] && rest.length >= 3) { const k = Math.floor(rest.length / 3); out.push({id: pk.three, qty: k, opt: tag(rest.slice(0, 3 * k))}); rest = rest.slice(3 * k); }
