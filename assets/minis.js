@@ -68,6 +68,15 @@
     ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
     ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
    ]});
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Seis figuras colosales de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
+   minis: [
+    ["ascendido", "El Ascendido", "Colosal · 100 mm."],
+    ["portador", "El Portador de Brazos", "Colosal · 100 mm."],
+    ["pastor", "El Pastor del Vacío", "Colosal · 100 mm."],
+    ["madre", "La Madre de las Costuras", "Colosal · 100 mm."],
+    ["gloton", "El Glotón", "Colosal · 100 mm."],
+    ["reptador", "El Reptador de Ceniza", "Colosal · 100 mm."]
+   ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
   function mergeDb() {
@@ -181,15 +190,6 @@
     return it.length ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem">${it.join(" · ")}</p>` : "";
   }
 
-  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Seis figuras colosales de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
-   minis: [
-    ["ascendido", "El Ascendido", "Colosal · 100 mm."],
-    ["portador", "El Portador de Brazos", "Colosal · 100 mm."],
-    ["pastor", "El Pastor del Vacío", "Colosal · 100 mm."],
-    ["madre", "La Madre de las Costuras", "Colosal · 100 mm."],
-    ["gloton", "El Glotón", "Colosal · 100 mm."],
-    ["reptador", "El Reptador de Ceniza", "Colosal · 100 mm."]
-   ]});
   function open(id, scroll) {
     const c = CATS.find(x => x.id === id && !x.soon); if (!c) return;
     catsEl.querySelectorAll(".mcat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === id));
