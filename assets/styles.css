@@ -404,7 +404,7 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
 /* Cinta de categorías en Wargames: tarjetas con una figura girando, en bucle */
 .mcats.cinta{display:block;overflow:hidden;-webkit-mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent);mask-image:linear-gradient(90deg,transparent,#000 3%,#000 97%,transparent)}
 .cinta-track{display:flex;gap:14px;width:max-content;padding:6px 0;will-change:transform}
-.mcat.mcard{flex:0 0 210px;height:300px;padding:0;position:relative;overflow:hidden;display:block;background:radial-gradient(circle at 50% 40%,var(--paper),var(--stone))}
+.mcat.mcard{flex:0 0 260px;height:370px;padding:0;position:relative;overflow:hidden;display:block;background:radial-gradient(circle at 50% 40%,var(--paper),var(--stone))}
 .mcard canvas{position:absolute;left:0;right:0;top:26px;bottom:58px;width:100%;height:calc(100% - 84px);display:block}
 .mcard .mcat-top{position:absolute;top:12px;left:14px;right:14px;z-index:1}
 .mcard b{position:absolute;left:14px;right:14px;bottom:14px;z-index:1;font-size:1.1rem;line-height:1.15}
@@ -413,3 +413,27 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
 .mcard b,.mhead h2,#catsTitle,.mcats-title{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:0}
 .mcard b{font-size:1.45rem;line-height:1.05}
 #miniGal h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:0}
+
+/* banner de nueva colección (cabecera de Wargames) */
+.nc{display:block;position:relative;border-radius:22px;overflow:hidden;border:1px solid var(--line);background:#120706;text-decoration:none;color:#f3ece4}
+.nc img{display:block;width:100%;height:auto}
+.nc-txt{display:grid;grid-template-columns:1fr auto;column-gap:24px;row-gap:4px;align-items:center;padding:18px clamp(18px,3vw,34px) 22px;background:#120706}
+.nc-tag,.ad-tag{font-size:.74rem;font-weight:700;letter-spacing:.14em;text-transform:uppercase;color:#ff6a4a;grid-column:1}
+.nc-txt h2{grid-column:1;font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:0;font-size:clamp(1.7rem,3.6vw,2.7rem);line-height:1;color:#f7efe6}
+.nc-txt p{grid-column:1;margin:0;font-size:clamp(.88rem,1.3vw,1rem);color:#d9c9bb}
+.nc-go{grid-column:2;grid-row:1/4;align-self:center;display:inline-flex;gap:8px;align-items:center;font-weight:600;font-size:.95rem;background:#f3ece4;color:#16171a;padding:12px 20px;border-radius:999px;white-space:nowrap}
+.nc:hover .nc-go{background:#ff6a4a}
+@media (max-width:640px){.nc-txt{grid-template-columns:1fr}.nc-go{grid-column:1;grid-row:auto;justify-self:start;margin-top:8px}}
+/* anuncio emergente */
+.ad-ov{position:fixed;inset:0;z-index:90;display:grid;place-items:center;padding:18px;background:rgba(8,6,6,.72);opacity:0;transition:opacity .25s}
+.ad-ov.on{opacity:1}
+.ad-card{position:relative;width:min(720px,100%);max-height:92vh;overflow:auto;background:var(--paper);color:var(--ink);border:1px solid var(--line);border-radius:22px;box-shadow:0 30px 80px rgba(0,0,0,.55);transform:translateY(14px) scale(.98);transition:transform .3s}
+.ad-ov.on .ad-card{transform:none}
+.ad-card img{display:block;width:100%;height:auto}
+.ad-x{position:absolute;top:10px;right:10px;width:38px;height:38px;border-radius:50%;border:1px solid rgba(255,255,255,.35);background:rgba(10,8,8,.6);color:#fff;font-size:1.5rem;line-height:1;cursor:pointer;display:grid;place-items:center}
+.ad-x:hover{background:rgba(10,8,8,.9)}
+.ad-txt{padding:20px 24px 24px;display:grid;gap:8px}
+.ad-txt h2{font-family:"Grenze Gotisch",Georgia,serif;font-weight:700;letter-spacing:0;font-size:clamp(1.8rem,5vw,2.6rem);line-height:1}
+.ad-txt p{margin:0;color:var(--soft)}
+.ad-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
+@media (prefers-reduced-motion:reduce){.ad-ov,.ad-card{transition:none}}

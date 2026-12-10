@@ -86,7 +86,7 @@
   const has3D = !!(window.THREE && THREE.GLTFLoader);
 
   let cardViewers = [], cintaOff = 0, cintaPause = false, cintaInit = false;
-  const REP = {alba: "serafin"};   // figura que se ve girando en la tarjeta de cada categoría (por defecto, la primera)
+  const REP = {alba: "serafin", corrupciones: "ascendido"};   // figura que se ve girando en la tarjeta de cada categoría (por defecto, la primera)
   const paintCats = () => {
     cardViewers.forEach(v => v.dispose()); cardViewers = [];
     const card = c => `<button type="button" class="mcat mcard${c.soon ? " soon" : ""}" data-cat="${c.id}" ${c.soon ? "disabled" : ""}>${(has3D && !c.soon) ? `<canvas width="420" height="560" aria-hidden="true"></canvas>` : ""}<span class="mcat-top"><span>${c.soon ? "Próximamente" : c.minis.length + (c.minis.length === 1 ? " modelo" : " modelos")}</span><span>${c.scale}</span></span><b>${c.name}</b></button>`;
@@ -181,6 +181,15 @@
     return it.length ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem">${it.join(" · ")}</p>` : "";
   }
 
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Seis figuras colosales de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
+   minis: [
+    ["ascendido", "El Ascendido", "Colosal · 100 mm."],
+    ["portador", "El Portador de Brazos", "Colosal · 100 mm."],
+    ["pastor", "El Pastor del Vacío", "Colosal · 100 mm."],
+    ["madre", "La Madre de las Costuras", "Colosal · 100 mm."],
+    ["gloton", "El Glotón", "Colosal · 100 mm."],
+    ["reptador", "El Reptador de Ceniza", "Colosal · 100 mm."]
+   ]});
   function open(id, scroll) {
     const c = CATS.find(x => x.id === id && !x.soon); if (!c) return;
     catsEl.querySelectorAll(".mcat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === id));
@@ -188,7 +197,7 @@
     const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {})[c.pack], pk = PICK[c.id];
     gal.hidden = false;
     gal.innerHTML = `<div class="mgal-head"><div><span class="label">Categoría</span><h2>${c.name}</h2>
-      <p class="soft">Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane.</p>${offers(c, pk)}</div>
+      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras colosales de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}</div>
       ${p ? `<div class="mgal-buy"><div style="text-align:right"><span class="price num">${p.price} €</span>${(m => m ? `<small class="soft" style="display:block">${pk && pk.size ? "Pack de " + m[1] + " minis a elegir" : "Set de " + m[1] + " minis"}</small>` : "")(/\((\d+) minis\)/.exec(p.name || ""))}</div>${(typeof CONFIG !== "undefined" && !CONFIG.salesOpen) ? `<button class="btn" type="button" disabled title="La tienda abre muy pronto">Próximamente</button>` : `<button class="btn" type="button" data-add="${c.pack}">Añadir el pack <span class="arrow">→</span></button>`}</div>` : ""}</div>
       <div class="mgrid">${c.minis.map(([file, name, txt], i) => `<figure class="mini3d" data-i="${i}"><div class="mstage">${has3D ? `<canvas aria-label="Modelo 3D de ${(window.HK && HK.esc) ? HK.esc(name) : name}"></canvas>` : ""}<span class="mload">Cargando 3D…</span></div>
       <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small></figcaption>
