@@ -25,7 +25,7 @@
 <meta name="description" content="Minis de resina de 28–32 mm para rol y wargames: packs y personajes a medida.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Grenze+Gotisch:wght@700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=16">
+<link rel="stylesheet" href="assets/styles.css?v=17">
 </head>
 <body data-page="rol">
 <header id="site-header"></header>
@@ -39,7 +39,7 @@
   <section class="nc-sec" style="padding-top:36px">
     <div class="wrap">
       <a class="nc" href="#corrupciones" aria-label="Nueva colección: Las Corrupciones Empíricas">
-        <img src="assets/hero_corrupciones.jpg" alt="Las Corrupciones Empíricas: figuras en la penumbra" width="1800" height="540">
+        <img src="assets/hero_corrupciones.jpg?v=2" alt="Las Corrupciones Empíricas: figuras en la penumbra" width="1800" height="540">
         <div class="nc-txt"><span class="nc-tag">Nueva colección</span><h2>Las Corrupciones Empíricas</h2><p>Nuevas figuras de 100 mm para tu mesa.</p><span class="nc-go">Ver la colección <span class="arrow">→</span></span></div>
       </a>
     </div>
@@ -122,7 +122,7 @@ F.addEventListener("input", calc);
 F.addEventListener("submit", e => { e.preventDefault(); const t = calc(); const v = el => (el.value || "").trim() || "(sin indicar)";
   openOrder(`Hola, quiero un personaje a medida:\n- Nombre: ${v(cName)}\n- Raza: ${v(cRace)}\n- Clase: ${v(cClass)}\n- Tamaño: ${cScale.value}\n- Arma, pose y detalles: ${v(cPose)}\n- Unidades: ${cQty.value || 1}\nPrecio orientativo: ${t} €\n\nMi nombre:\nCiudad y código postal para el envío:`, "mini", `Mini a medida: ${v(cName)} (${v(cRace)} ${v(cClass)}, ${cScale.value})`); });
 </script>
-<script src="assets/minis.js?v=28"></script>
+<script src="assets/minis.js?v=29"></script>
 <script src="assets/anuncio.js?v=5"></script>
 <script data-goatcounter="https://hokane.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
