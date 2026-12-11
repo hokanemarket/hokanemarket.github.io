@@ -437,3 +437,16 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
 .ad-txt p{margin:0;color:var(--soft)}
 .ad-btns{display:flex;gap:10px;flex-wrap:wrap;margin-top:8px}
 @media (prefers-reduced-motion:reduce){.ad-ov,.ad-card{transition:none}}
+
+/* anuncio: figura en primer plano a la derecha, texto a la izquierda */
+.ad-card{width:min(860px,100%)}
+.ad-card img{aspect-ratio:16/9;object-fit:cover;object-position:right center}
+@media (min-width:700px){
+ .ad-card{background:#120706;border-color:#3a1b14;display:grid}
+ .ad-card img{grid-area:1/1;height:100%;aspect-ratio:auto;min-height:400px}
+ .ad-txt{grid-area:1/1;position:relative;z-index:1;align-self:center;max-width:52%;padding:34px 34px 34px 40px;color:#f7efe6}
+ .ad-txt h2{color:#f7efe6;font-size:clamp(2.2rem,4vw,3.2rem)}
+ .ad-txt p{color:#e4d3c4;font-size:1.02rem}
+ .ad-txt .btn.line{color:#f3ece4;border-color:rgba(255,255,255,.4);background:transparent}
+ .ad-txt .btn:not(.line){background:#f3ece4;color:#16171a}
+}

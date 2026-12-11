@@ -10,10 +10,10 @@
     ov.innerHTML =
       '<div class="ad-card" role="dialog" aria-modal="true" aria-labelledby="adT">' +
       '<button type="button" class="ad-x" aria-label="Cerrar">×</button>' +
-      '<img src="assets/hero_corrupciones.jpg" alt="Las Corrupciones Empíricas: seis figuras colosales en la penumbra" width="1800" height="540">' +
+      '<img src="assets/anuncio_portador.jpg" alt="El Portador de Brazos, figura colosal de Las Corrupciones Empíricas" width="1600" height="800">' +
       '<div class="ad-txt"><span class="ad-tag">Nueva colección</span>' +
       '<h2 id="adT">Las Corrupciones Empíricas</h2>' +
-      '<p>Seis figuras colosales de 100 mm. Ya puedes verlas en 3D y girarlas.</p>' +
+      '<p>Figuras colosales de 100 mm. Ya puedes verlas en 3D y girarlas.</p>' +
       '<div class="ad-btns"><a class="btn" href="rol#corrupciones" id="adGo">Ver la colección <span class="arrow">→</span></a>' +
       '<button type="button" class="btn line" id="adNo">Ahora no</button></div></div></div>';
     document.body.appendChild(ov);
