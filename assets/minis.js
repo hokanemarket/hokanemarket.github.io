@@ -68,14 +68,15 @@
     ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
     ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
    ]});
-  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Seis figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
    minis: [
     ["ascendido", "El Ascendido", "Figura · 100 mm."],
     ["portador", "El Portador de Brazos", "Figura · 100 mm."],
     ["pastor", "El Pastor del Vacío", "Figura · 100 mm."],
     ["madre", "La Madre de las Costuras", "Figura · 100 mm."],
     ["gloton", "El Glotón", "Figura · 100 mm."],
-    ["reptador", "El Reptador de Ceniza", "Figura · 100 mm."]
+    ["reptador", "El Reptador de Ceniza", "Figura · 100 mm."],
+    ["sonriente", "El Sonriente del Pozo", "Figura · 100 mm."]
    ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
