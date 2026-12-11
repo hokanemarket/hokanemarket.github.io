@@ -94,7 +94,7 @@
   const REDUCE = matchMedia("(prefers-reduced-motion: reduce)").matches;
   const has3D = !!(window.THREE && THREE.GLTFLoader);
 
-  let cardViewers = [], cintaOff = 0, cintaPause = false, cintaInit = false;
+  let cardViewers = [], cintaOff = 0, cintaPause = false, cintaInit = false, cintaInert = 0;
   const REP = {alba: "serafin", corrupciones: "ascendido"};   // figura que se ve girando en la tarjeta de cada categoría (por defecto, la primera)
   const paintCats = () => {
     cardViewers.forEach(v => v.dispose()); cardViewers = [];
@@ -113,8 +113,19 @@
     if (!cintaInit) {
       cintaInit = true;
       catsEl.addEventListener("mouseenter", () => { cintaPause = true; }); catsEl.addEventListener("mouseleave", () => { cintaPause = false; });
-      catsEl.addEventListener("touchstart", () => { cintaPause = true; }, {passive: true});
-      catsEl.addEventListener("touchend", () => setTimeout(() => { cintaPause = false; }, 2500), {passive: true});
+      // en el móvil la cinta se desliza con el dedo (con algo de inercia) y sigue sola al soltar
+      let tx = 0, lx = 0, lt = 0, off0 = 0, moved = false, resume = 0;
+      const wrap = o => { const tr = catsEl.firstChild, half = tr ? tr.scrollWidth / 2 : 0; return half > 0 ? ((o % half) + half) % half : o; };
+      catsEl.addEventListener("touchstart", e => { cintaPause = true; clearTimeout(resume); tx = lx = e.touches[0].clientX; lt = performance.now(); off0 = cintaOff; moved = false; cintaInert = 0; }, {passive: true});
+      catsEl.addEventListener("touchmove", e => {
+        const x = e.touches[0].clientX, now = performance.now();
+        if (Math.abs(x - tx) > 6) moved = true;
+        cintaOff = wrap(off0 - (x - tx));
+        if (now > lt) cintaInert = -(x - lx) / (now - lt);
+        lx = x; lt = now;
+      }, {passive: true});
+      catsEl.addEventListener("touchend", () => { resume = setTimeout(() => { cintaPause = false; }, 2500); }, {passive: true});
+      catsEl.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
       let last = performance.now();
       (function tick(t) {
         requestAnimationFrame(tick);
@@ -122,6 +133,7 @@
         const tr = catsEl.firstChild; if (!tr || !tr.scrollWidth) return;
         const half = tr.scrollWidth / 2;
         if (!cintaPause && !REDUCE && half > 0) { cintaOff += dt * .035; if (cintaOff >= half) cintaOff -= half; }
+        if (Math.abs(cintaInert) > 0.01) { cintaOff += cintaInert * dt; cintaInert *= 0.94; if (half > 0) cintaOff = ((cintaOff % half) + half) % half; } else cintaInert = 0;
         tr.style.transform = "translateX(" + (-cintaOff) + "px)";
       })(last);
     }
