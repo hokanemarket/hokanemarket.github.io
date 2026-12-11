@@ -68,14 +68,14 @@
     ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
     ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
    ]});
-  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Seis figuras colosales de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Seis figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
    minis: [
-    ["ascendido", "El Ascendido", "Colosal · 100 mm."],
-    ["portador", "El Portador de Brazos", "Colosal · 100 mm."],
-    ["pastor", "El Pastor del Vacío", "Colosal · 100 mm."],
-    ["madre", "La Madre de las Costuras", "Colosal · 100 mm."],
-    ["gloton", "El Glotón", "Colosal · 100 mm."],
-    ["reptador", "El Reptador de Ceniza", "Colosal · 100 mm."]
+    ["ascendido", "El Ascendido", "Figura · 100 mm."],
+    ["portador", "El Portador de Brazos", "Figura · 100 mm."],
+    ["pastor", "El Pastor del Vacío", "Figura · 100 mm."],
+    ["madre", "La Madre de las Costuras", "Figura · 100 mm."],
+    ["gloton", "El Glotón", "Figura · 100 mm."],
+    ["reptador", "El Reptador de Ceniza", "Figura · 100 mm."]
    ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
@@ -197,7 +197,7 @@
     const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {})[c.pack], pk = PICK[c.id];
     gal.hidden = false;
     gal.innerHTML = `<div class="mgal-head"><div><span class="label">Categoría</span><h2>${c.name}</h2>
-      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras colosales de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}</div>
+      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}</div>
       ${p ? `<div class="mgal-buy"><div style="text-align:right"><span class="price num">${p.price} €</span>${(m => m ? `<small class="soft" style="display:block">${pk && pk.size ? "Pack de " + m[1] + " minis a elegir" : "Set de " + m[1] + " minis"}</small>` : "")(/\((\d+) minis\)/.exec(p.name || ""))}</div>${(typeof CONFIG !== "undefined" && !CONFIG.salesOpen) ? `<button class="btn" type="button" disabled title="La tienda abre muy pronto">Próximamente</button>` : `<button class="btn" type="button" data-add="${c.pack}">Añadir el pack <span class="arrow">→</span></button>`}</div>` : ""}</div>
       <div class="mgrid">${c.minis.map(([file, name, txt], i) => `<figure class="mini3d" data-i="${i}"><div class="mstage">${has3D ? `<canvas aria-label="Modelo 3D de ${(window.HK && HK.esc) ? HK.esc(name) : name}"></canvas>` : ""}<span class="mload">Cargando 3D…</span></div>
       <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small></figcaption>
