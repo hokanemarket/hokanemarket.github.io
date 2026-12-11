@@ -450,3 +450,8 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
  .ad-txt .btn.line{color:#f3ece4;border-color:rgba(255,255,255,.4);background:transparent}
  .ad-txt .btn:not(.line){background:#f3ece4;color:#16171a}
 }
+
+/* anuncio en móvil: primer plano (imagen propia 4:3) */
+.ad-card picture{display:block}
+.ad-card img{aspect-ratio:4/3;object-position:center}
+@media (min-width:700px){.ad-card picture{grid-area:1/1}.ad-card img{height:100%;aspect-ratio:auto;object-position:right center;min-height:400px}}
