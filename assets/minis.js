@@ -68,15 +68,15 @@
     ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
     ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
    ]});
-  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 1, hd: true, fit: 42,
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 2, hd: true, cardhd: true, price: 25, fit: 42,
    minis: [
-    ["ascendido", "El Ascendido", "Figura · 100 mm."],
-    ["portador", "El Portador de Brazos", "Figura · 100 mm."],
-    ["pastor", "El Pastor del Vacío", "Figura · 100 mm."],
-    ["madre", "La Madre de las Costuras", "Figura · 100 mm."],
-    ["gloton", "El Glotón", "Figura · 100 mm."],
-    ["reptador", "El Reptador de Ceniza", "Figura · 100 mm."],
-    ["sonriente", "El Sonriente del Pozo", "Figura · 100 mm."]
+    ["ascendido", "El Ascendido", "Figura · 100 mm · 25 €"],
+    ["portador", "El Portador de Brazos", "Figura · 100 mm · 25 €"],
+    ["pastor", "El Pastor del Vacío", "Figura · 100 mm · 25 €"],
+    ["madre", "La Madre de las Costuras", "Figura · 100 mm · 25 €"],
+    ["gloton", "El Glotón", "Figura · 100 mm · 25 €"],
+    ["reptador", "El Reptador de Ceniza", "Figura · 100 mm · 25 €"],
+    ["sonriente", "El Sonriente del Pozo", "Figura · 100 mm · 25 €"]
    ]});
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
@@ -109,7 +109,7 @@
       const cv = kids[i].querySelector("canvas"); cv._m = kids[i + n].querySelector("canvas");
       let ri = REP[c.id] ? c.minis.findIndex(m => m[0] === REP[c.id]) : 0; if (ri < 0) ri = 0;
       const m = c.minis[ri];
-      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true) : viewer(cv, c.dir + m[0] + ".glb?v=" + (c.v || 1), c.fit, false, true));
+      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true) : viewer(cv, c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1), c.fit, false, true));
     });
     if (!cintaInit) {
       cintaInit = true;
@@ -126,6 +126,13 @@
         lx = x; lt = now;
       }, {passive: true});
       catsEl.addEventListener("touchend", () => { resume = setTimeout(() => { cintaPause = false; }, 2500); }, {passive: true});
+      // en PC también se arrastra con el ratón
+      let md = false, mx = 0, mo0 = 0;
+      catsEl.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; md = true; moved = false; mx = e.clientX; mo0 = cintaOff; cintaPause = true; cintaInert = 0; lx = e.clientX; lt = performance.now(); catsEl.classList.add("grab"); });
+      addEventListener("pointermove", e => { if (!md) return; const dx = e.clientX - mx; if (Math.abs(dx) > 5) moved = true; cintaOff = wrap(mo0 - dx); const now = performance.now(); if (now > lt) cintaInert = -(e.clientX - lx) / (now - lt); lx = e.clientX; lt = now; });
+      const mup = () => { if (!md) return; md = false; catsEl.classList.remove("grab"); setTimeout(() => { cintaPause = false; }, 1500); };
+      addEventListener("pointerup", mup); addEventListener("pointercancel", mup);
+      catsEl.addEventListener("dragstart", e => e.preventDefault());
       catsEl.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
       let last = performance.now();
       (function tick(t) {
@@ -210,7 +217,7 @@
     const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {})[c.pack], pk = PICK[c.id];
     gal.hidden = false;
     gal.innerHTML = `<div class="mgal-head"><div><span class="label">Categoría</span><h2>${c.name}</h2>
-      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}</div>
+      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}${c.price ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem"><b>${c.price} €</b> por figura · sin pintar</p>` : ""}</div>
       ${p ? `<div class="mgal-buy"><div style="text-align:right"><span class="price num">${p.price} €</span>${(m => m ? `<small class="soft" style="display:block">${pk && pk.size ? "Pack de " + m[1] + " minis a elegir" : "Set de " + m[1] + " minis"}</small>` : "")(/\((\d+) minis\)/.exec(p.name || ""))}</div>${(typeof CONFIG !== "undefined" && !CONFIG.salesOpen) ? `<button class="btn" type="button" disabled title="La tienda abre muy pronto">Próximamente</button>` : `<button class="btn" type="button" data-add="${c.pack}">Añadir el pack <span class="arrow">→</span></button>`}</div>` : ""}</div>
       <div class="mgrid">${c.minis.map(([file, name, txt], i) => `<figure class="mini3d" data-i="${i}"><div class="mstage">${has3D ? `<canvas aria-label="Modelo 3D de ${(window.HK && HK.esc) ? HK.esc(name) : name}"></canvas>` : ""}<span class="mload">Cargando 3D…</span></div>
       <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small></figcaption>
@@ -218,7 +225,13 @@
       ${pk ? `<div class="mpickbar" id="pickBar"><span id="pickTxt" class="soft">${esc(pk.hint)}</span><span class="mpb-acts"><button type="button" class="btn line small" id="pickClear" hidden>Quitar selección</button><button type="button" class="btn small" id="pickAdd" disabled>Añadir al carrito</button></span></div>` : ""}`;
     sel = []; cur = c; paintPick();
     if (has3D) gal.querySelectorAll("canvas").forEach((cv, i) => { const m = c.minis[i];
-      viewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40) : viewer(cv, c.dir + m[0] + ".glb?v=" + (c.v || 1), c.fit)); });
+      if (m[3]) return viewers.push(viewer(cv, m[0], c.id === "monstruos" ? 52 : 40));
+      const url = c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1);
+      if (!c.cardhd) return viewers.push(viewer(cv, url, c.fit));
+      // categorías en HD: cada figura se carga cuando se acerca a la pantalla (pesan unos 3 MB)
+      const h = {v: null, dispose() { if (this.v) this.v.dispose(); this.dead = true; if (lz) lz.disconnect(); }, zoom(d) { if (this.v) this.v.zoom(d); }};
+      const lz = new IntersectionObserver(es => { if (es[0].isIntersecting && !h.dead && !h.v) { h.v = viewer(cv, url, c.fit); lz.disconnect(); } }, {rootMargin: "300px"});
+      lz.observe(cv); viewers.push(h); });
     if (location.hash !== "#" + id) history.replaceState(null, "", "#" + id);
     if (scroll) gal.scrollIntoView({behavior: REDUCE ? "auto" : "smooth", block: "start"});
   }
