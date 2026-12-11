@@ -217,13 +217,13 @@
     const p = (typeof PRODUCTS !== "undefined" ? PRODUCTS : {})[c.pack], pk = PICK[c.id];
     gal.hidden = false;
     gal.innerHTML = `<div class="mgal-head"><div><span class="label">Categoría</span><h2>${c.name}</h2>
-      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}${c.price ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem"><b>${c.price} €</b> por figura · sin pintar</p>` : ""}</div>
+      <p class="soft">${c.id === "corrupciones" ? "Gira cada figura arrastrando. Resina gris sin pintar, figuras de 100 mm." : "Gira cada mini arrastrando. Resina gris sin pintar, base de 25 mm con la marca Hokane."}</p>${offers(c, pk)}${pk && pk.per ? `<p class="moffers" id="perRange" style="margin:8px 0 0;font-size:.92rem"></p>` : ""}${c.price ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem"><b>${c.price} €</b> por figura · sin pintar</p>` : ""}</div>
       ${p ? `<div class="mgal-buy"><div style="text-align:right"><span class="price num">${p.price} €</span>${(m => m ? `<small class="soft" style="display:block">${pk && pk.size ? "Pack de " + m[1] + " minis a elegir" : "Set de " + m[1] + " minis"}</small>` : "")(/\((\d+) minis\)/.exec(p.name || ""))}</div>${(typeof CONFIG !== "undefined" && !CONFIG.salesOpen) ? `<button class="btn" type="button" disabled title="La tienda abre muy pronto">Próximamente</button>` : `<button class="btn" type="button" data-add="${c.pack}">Añadir el pack <span class="arrow">→</span></button>`}</div>` : ""}</div>
       <div class="mgrid">${c.minis.map(([file, name, txt], i) => `<figure class="mini3d" data-i="${i}"><div class="mstage">${has3D ? `<canvas aria-label="Modelo 3D de ${(window.HK && HK.esc) ? HK.esc(name) : name}"></canvas>` : ""}<span class="mload">Cargando 3D…</span></div>
-      <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small></figcaption>
+      <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small>${pk && pk.per && pk.per[file] ? `<small class="mpr num" data-pf="${file}" style="display:block;margin-top:2px"></small>` : ""}</figcaption>
       <div class="mini-acts">${has3D ? `<button type="button" class="btn line small" data-big="${i}">Ver en grande</button>` : ""}${pk ? `<button type="button" class="btn line small mpick" data-pick="${i}" aria-pressed="false">Elegir</button>` : ""}</div></figure>`).join("")}</div>
       ${pk ? `<div class="mpickbar" id="pickBar"><span id="pickTxt" class="soft">${esc(pk.hint)}</span><span class="mpb-acts"><button type="button" class="btn line small" id="pickClear" hidden>Quitar selección</button><button type="button" class="btn small" id="pickAdd" disabled>Añadir al carrito</button></span></div>` : ""}`;
-    sel = []; cur = c; paintPick();
+    sel = []; cur = c; paintPick(); paintPrices();
     if (has3D) gal.querySelectorAll("canvas").forEach((cv, i) => { const m = c.minis[i];
       if (m[3]) return viewers.push(viewer(cv, m[0], c.id === "monstruos" ? 52 : 40));
       const url = c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1);
@@ -241,7 +241,10 @@
   const PICK = {
     aventureros: {pack: "rol-grupo", size: 5, single: "rol-suelta", hint: "Marca 5 héroes para el pack, o los que quieras sueltos."},
     goblins: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."},
-    nomuertos: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."}
+    nomuertos: {single: "rol-tropa", three: "rol-tropa3", hint: "¿Te faltan tropas? Marca las que quieras sueltas."},
+    // precio por figura (cada una enlaza con su producto de la tienda)
+    alba: {hint: "Marca las figuras que quieras y pulsa «Añadir al carrito».", per: {arquera: "rol-tropa", acolito: "rol-tropa", guardian_coro: "rol-tropa", lancero_loto: "rol-tropa", heraldo: "alba-elite", sanadora: "alba-elite", caballero: "alba-lider", serafin: "alba-jefe"}},
+    monstruos: {hint: "Marca los monstruos que quieras y pulsa «Añadir al carrito».", per: {ogro: "mon-ogro", dragon_jefe: "mon-dragon-ceniza", dragon: "mon-dragon-tormenta"}}
   };
   let sel = [], cur = null;
   const P = () => (typeof PRODUCTS !== "undefined" ? PRODUCTS : {});
@@ -249,17 +252,25 @@
   function lines() {
     const pk = cur && PICK[cur.id]; if (!pk || !sel.length) return [];
     const names = sel.map(i => cur.minis[i][1]), out = [], tag = n => (cur.name + ": " + n.join(", ")).slice(0, 300);
+    if (pk.per) { const g = {}; sel.forEach(i => { const m = cur.minis[i], id = pk.per[m[0]]; if (id && P()[id]) (g[id] = g[id] || []).push(m[1]); }); return Object.keys(g).map(id => ({id, qty: g[id].length, opt: tag(g[id])})); }
     let rest = names;
     if (pk.pack && P()[pk.pack]) { while (rest.length >= pk.size) { out.push({id: pk.pack, qty: 1, opt: tag(rest.slice(0, pk.size))}); rest = rest.slice(pk.size); } }
     if (pk.three && P()[pk.three] && rest.length >= 3) { const k = Math.floor(rest.length / 3); out.push({id: pk.three, qty: k, opt: tag(rest.slice(0, 3 * k))}); rest = rest.slice(3 * k); }
     if (rest.length && P()[pk.single]) out.push({id: pk.single, qty: rest.length, opt: tag(rest)});
     return out;
   }
+  function paintPrices() {
+    const pk = cur && PICK[cur.id]; if (!pk || !pk.per) return;
+    const pr = id => (P()[id] || {}).price;
+    gal.querySelectorAll("[data-pf]").forEach(el => { const v = pr(pk.per[el.dataset.pf]); el.innerHTML = v != null ? `<b>${eur(v)}</b>` : ""; });
+    const vals = Object.values(pk.per).map(pr).filter(v => v != null), r = document.getElementById("perRange");
+    if (r) r.innerHTML = vals.length ? `<b>${eur(Math.min(...vals))}${Math.max(...vals) > Math.min(...vals) ? " – " + eur(Math.max(...vals)) : ""}</b> por figura · sin pintar` : "";
+  }
   function paintPick() {
     const bar = document.getElementById("pickBar"); if (!bar) return;
     gal.querySelectorAll(".mini3d").forEach(f => { const on = sel.includes(+f.dataset.i); f.classList.toggle("picked", on); const b = f.querySelector(".mpick"); if (b) { b.setAttribute("aria-pressed", on); b.textContent = on ? "Elegida ✓" : "Elegir"; } });
     const L = lines(), tot = L.reduce((a, l) => a + P()[l.id].price * l.qty, 0), pk = PICK[cur.id];
-    const desc = L.map(l => l.id === pk.pack ? "pack de " + pk.size : l.id === pk.three ? l.qty + "× pack de 3" : l.qty + (l.qty === 1 ? " suelta" : " sueltas")).join(" + ");
+    const desc = pk.per ? L.map(l => l.qty + "× " + (P()[l.id].short || P()[l.id].name)).join(" + ") : L.map(l => l.id === pk.pack ? "pack de " + pk.size : l.id === pk.three ? l.qty + "× pack de 3" : l.qty + (l.qty === 1 ? " suelta" : " sueltas")).join(" + ");
     document.getElementById("pickTxt").innerHTML = sel.length ? `<b>${sel.length} elegida${sel.length === 1 ? "" : "s"}</b> · ${desc} · <b class="num">${eur(tot)}</b>` : esc(pk.hint);
     const add = document.getElementById("pickAdd"), closed = typeof CONFIG !== "undefined" && !CONFIG.salesOpen;
     add.disabled = !L.length || closed; add.textContent = closed ? "Próximamente" : "Añadir al carrito";
@@ -314,7 +325,7 @@
   // si llegan minis nuevas de la base, repintar
   document.addEventListener("hk:data", () => {
     const before = JSON.stringify(CATS.map(c => c.minis.length)); mergeDb();
-    if (JSON.stringify(CATS.map(c => c.minis.length)) === before) return;
+    if (JSON.stringify(CATS.map(c => c.minis.length)) === before) { paintPrices(); paintPick(); return; }
     paintCats(); const cur = (location.hash || "").slice(1) || "goblins"; open(CATS.some(c => c.id === cur && !c.soon) ? cur : "goblins", false);
   });
 })();
