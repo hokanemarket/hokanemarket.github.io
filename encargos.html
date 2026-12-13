@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-Na3Mmox7hPTswKjk9E99L8Dt3b3tR8g5wgQn5NTvweY=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com https://hokane.goatcounter.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com https://hokane.goatcounter.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-C5M/b5M7LkLnFDHkMm3b+FBXcTPsIrhI/XkvNS+43tc=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com https://hokane.goatcounter.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com https://hokane.goatcounter.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <script src="assets/clean-url.js"></script>
@@ -43,7 +43,7 @@
         <table class="ptable">
           <thead><tr><th>Altura</th><th>Sin pintar</th><th>Pintada a mano</th></tr></thead>
           <tbody>
-            <tr><td>Hasta 15 cm</td><td class="num">desde 30 €</td><td class="num">desde 60 €</td></tr>
+            <tr><td>Hasta 15 cm</td><td class="num">desde 27,90 €</td><td class="num">desde 54,90 €</td></tr>
             <tr><td>15–25 cm</td><td class="num">desde 55 €</td><td class="num">desde 120 €</td></tr>
             <tr><td>25–35 cm</td><td class="num">desde 90 €</td><td class="num">desde 190 €</td></tr>
             <tr><td>Más de 35 cm</td><td colspan="2">a presupuesto</td></tr>
@@ -88,7 +88,7 @@
 <footer id="site-footer"></footer>
 <script src="assets/app.js?v=14"></script>
 <script>
-const EP = [[30, 60], [55, 120], [90, 190], [null, null]], ES = ["hasta 15 cm", "15–25 cm", "25–35 cm", "más de 35 cm"];
+const EP = [[27.9, 54.9], [55, 120], [90, 190], [null, null]], ES = ["hasta 15 cm", "15–25 cm", "25–35 cm", "más de 35 cm"];
 const eCalc = () => { const p = EP[eSize.value][ePaint.value]; eTotal.textContent = p ? `desde ${p} €` : "a presupuesto"; return p; };
 document.getElementById("encCalc").addEventListener("change", eCalc);
 document.getElementById("encCalc").addEventListener("submit", e => { e.preventDefault(); location.href = "nuevo-encargo"; });
