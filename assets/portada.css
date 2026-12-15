@@ -1,0 +1,52 @@
+/* Hokane · portada nueva (prueba). Escaparate oscuro con una figura 3D + secciones con el tema normal de la web */
+.pt-track{height:220vh;position:relative;padding:0}
+.pt-stage{position:sticky;top:72px;height:calc(100svh - 72px);min-height:520px;overflow:hidden;color:#ebe8e2;
+  background:radial-gradient(ellipse 60% 55% at 66% 48%,#1f2127 0%,#0d0e11 72%)}
+.pt-stage::before{content:"";position:absolute;inset:0;background:url("hero_corrupciones.jpg") center/cover no-repeat;opacity:.28;transition:opacity .8s}
+.pt-stage.on::before{opacity:0}
+#ptGl{position:absolute;inset:0;width:100%;height:100%;display:block}
+.pt-inner{position:relative;z-index:1;height:100%;pointer-events:none}
+.pt-copy{position:absolute;left:24px;bottom:11vh;max-width:480px;pointer-events:none}
+.pt-copy .row-btns{pointer-events:auto}
+.pt-kicker{font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#9d988f;margin:0 0 14px}
+.pt-kicker b{color:#ef5a40;font-weight:600}
+.pt-copy h1{font-family:"Grenze Gotisch","Palatino Linotype",Georgia,serif;font-weight:700;font-size:clamp(2.9rem,7vw,5.8rem);line-height:.95;letter-spacing:0;margin:0 0 18px;color:#efece6;text-wrap:balance}
+.pt-lead{color:#a9a49b;margin:0 0 26px;max-width:40ch;font-size:1.05rem}
+.pt-stage .btn{background:#efece6;border-color:#efece6;color:#141516}
+.pt-stage .btn:hover{background:#ef5a40;border-color:#ef5a40;color:#fff}
+.pt-stage .btn.line{background:transparent;color:#efece6;border-color:#4a4c52}
+.pt-stage .btn.line:hover{background:#efece6;color:#141516;border-color:#efece6}
+.pt-cap{position:absolute;right:24px;top:6vh;margin:0;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#7c7f86}
+.pt-hint{position:absolute;right:24px;bottom:4vh;margin:0;font-size:.74rem;letter-spacing:.16em;text-transform:uppercase;color:#7c7f86}
+
+.pt-sec{padding:clamp(56px,9vw,110px) 0}
+.pt-h2{font-family:"Grenze Gotisch","Palatino Linotype",Georgia,serif;font-weight:700;font-size:clamp(2.2rem,5vw,3.6rem);line-height:1;letter-spacing:0;margin:0 0 12px;text-wrap:balance}
+.pt-sub{max-width:52ch;margin:0 0 36px}
+.pt-cols{display:grid;grid-template-columns:1.4fr 1fr;gap:16px}
+.pt-card{position:relative;min-width:0;min-height:260px;padding:28px;border:1px solid var(--line);border-radius:22px;background:var(--paper);display:flex;flex-direction:column;justify-content:flex-end;text-decoration:none;color:inherit;overflow:hidden;--mx:50%;--my:50%}
+.pt-card::after,.pt-race::after{content:"";position:absolute;inset:0;background:radial-gradient(320px circle at var(--mx) var(--my),color-mix(in srgb,var(--accent) 16%,transparent),transparent 60%);opacity:0;transition:opacity .25s;pointer-events:none}
+.pt-live:hover::after,.pt-race:hover::after{opacity:1}
+.pt-card h3,.pt-race h3{font-family:"Grenze Gotisch","Palatino Linotype",Georgia,serif;font-weight:700;letter-spacing:0;line-height:1.05;margin:0 0 8px}
+.pt-card h3{font-size:2rem}
+.pt-card p{margin:0}
+.pt-tag{align-self:flex-start;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;padding:5px 11px;border:1px solid var(--line);border-radius:999px;margin-bottom:auto;color:var(--soft)}
+.pt-tag.pt-on{color:var(--accent);border-color:color-mix(in srgb,var(--accent) 55%,transparent)}
+.pt-go{margin-top:16px;font-weight:600;font-size:.95rem}
+.pt-soon h3{margin-top:18px}
+.pt-cipher{font-size:1.25rem;letter-spacing:.22em;color:var(--soft);opacity:.55;user-select:none;word-break:break-word}
+
+.pt-minis{background:var(--stone)}
+.pt-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.pt-race{position:relative;min-width:0;padding:22px;border-radius:18px;background:var(--paper);border:1px solid var(--line);text-decoration:none;color:inherit;overflow:hidden;--mx:50%;--my:50%;transition:transform .25s,border-color .25s}
+.pt-race:hover{transform:translateY(-3px);border-color:var(--ink)}
+.pt-race h3{font-size:1.6rem}
+.pt-race p{margin:0;font-size:.95rem}
+.pt-sc{display:inline-block;font-size:.7rem;letter-spacing:.14em;text-transform:uppercase;color:var(--accent);font-weight:600;margin-bottom:12px}
+
+@media (max-width:860px){
+  .pt-cols,.pt-grid{grid-template-columns:1fr}
+  .pt-copy{bottom:7vh;right:24px;max-width:none}
+  .pt-cap,.pt-hint,.pt-lead{display:none}
+  .pt-stage::after{content:"";position:absolute;inset:auto 0 0 0;height:64%;background:linear-gradient(to top,#0d0e11 38%,transparent);pointer-events:none}
+}
+@media (prefers-reduced-motion:reduce){.pt-race,.pt-stage::before{transition:none}}
