@@ -1,7 +1,7 @@
 <!DOCTYPE html>
 <html lang="es">
 <head>
-<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-L8eSLsaaKCseB9XWVt7Lzf3364IE4jE50lzKlIQjA/I=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com https://gc.zgo.at; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com https://hokane.goatcounter.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com https://hokane.goatcounter.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'self' 'sha256-NmkLmdOQ8MUKH80h7l9BTk5SlLZS+oXz8ECKNQatqhs=' 'sha256-L8eSLsaaKCseB9XWVt7Lzf3364IE4jE50lzKlIQjA/I=' 'wasm-unsafe-eval' https://www.paypal.com https://*.paypal.com https://*.paypalobjects.com; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src 'self' https://fonts.gstatic.com data:; img-src 'self' data: blob: https://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; media-src 'self' blob:; connect-src 'self' blob: data: https://*.supabase.co wss://*.supabase.co https://*.paypal.com https://*.paypalobjects.com; frame-src https://*.paypal.com; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self' https://*.paypal.com; upgrade-insecure-requests">
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <script>if(window.top!==window.self){try{window.top.location=window.self.location}catch(e){}document.documentElement.style.display='none'}</script>
 <script src="assets/clean-url.js"></script>
@@ -26,47 +26,83 @@
 <meta name="twitter:card" content="summary_large_image">
 <meta name="description" content="Hokane: estudio de figuras de resina en Madrid. Colecciones propias en caja sorpresa, minis de rol y piezas por encargo.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=17">
-<style>.stage{background:radial-gradient(ellipse at 50% 35%,#7d1d0b 0%,#3b0b05 55%,#150403 100%)}.stage .caption,.stage .caption b{color:#f3e7e0}.stage .caption{z-index:2;pointer-events:none}.stage .caption a{pointer-events:auto}#heroCube{position:absolute;inset:0;height:auto!important}#heroCube video{width:100%;height:100%;object-fit:cover}@media (max-width:900px){.hero{gap:24px;padding-bottom:16px}.stage{aspect-ratio:4/5}.stage .caption{left:14px;right:14px;bottom:14px}}</style>
+<link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&family=Grenze+Gotisch:wght@500;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="assets/styles.css?v=13">
+
+<link rel="stylesheet" href="assets/portada.css?v=1">
 </head>
 <body data-page="inicio">
 <header id="site-header"></header>
 <main>
-  <div class="wrap hero">
-    <div>
-      <h1>Pequeñas<br>figuras,<br>mucho <span>carácter.</span></h1>
-      <p class="intro">Hokane es un estudio de figuras de resina en Madrid. Creamos personajes propios, minis y figuras para tu mesa de rol y piezas únicas por encargo.</p>
-      <div class="row-btns">
-        <a class="btn" href="rol#corrupciones">Ver Las Corrupciones <span class="arrow">→</span></a>
-        <a class="btn line" href="encargos">Hacer un encargo</a>
+  <section class="pt-track" id="ptTrack" aria-label="Las Corrupciones Empíricas">
+    <div class="pt-stage" id="ptStage">
+      <canvas id="ptGl" aria-hidden="true"></canvas>
+      <div class="wrap pt-inner">
+        <div class="pt-copy">
+          <p class="pt-kicker"><b>Nueva colección</b> · Las Corrupciones Empíricas</p>
+          <h1>Pequeñas figuras, mucho carácter.</h1>
+          <p class="pt-lead">Hokane es un estudio de figuras de resina en Madrid. Personajes propios, minis para tu mesa y piezas únicas por encargo.</p>
+          <div class="row-btns">
+            <a class="btn pt-btn" href="rol#corrupciones">Ver la colección <span class="arrow">→</span></a>
+            <a class="btn line pt-btn-line" href="rol">Minis para tu mesa</a>
+          </div>
+        </div>
+        <p class="pt-cap">El Ascendido · 100 mm</p>
+        <p class="pt-hint" aria-hidden="true">Desliza</p>
       </div>
     </div>
-    <div class="stage">
-      <div id="heroCube" style="height:100%;display:grid;place-items:center"></div>
-      <div class="caption"><span><b>Nueva colección</b> · Las Corrupciones Empíricas</span></div>
-    </div>
-  </div>
+  </section>
 
-  <section>
-    <div class="wrap links">
-      <a class="linkcard rise" href="rol">
-        <div><span class="label">Para tu mesa</span><h2>Rol y wargames</h2></div>
-        <div class="go"><p class="soft">Packs de minis de 28–32 mm y tu personaje hecho a medida.</p><span>→</span></div>
-      </a>
-      <a class="linkcard dark rise" href="encargos">
-        <div><span class="label" style="color:inherit;opacity:.6">Piezas únicas</span><h2>Encargos</h2></div>
-        <div class="go"><p class="soft">Figuras de 20–30 cm, sin pintar o pintadas a mano.</p><span>→</span></div>
-      </a>
+  <section class="pt-sec" id="colecciones">
+    <div class="wrap">
+      <h2 class="pt-h2">Colecciones</h2>
+      <p class="soft pt-sub">Figuras de 10 cm diseñadas una a una.</p>
+      <div class="pt-cols">
+        <a class="pt-card pt-live" href="rol#corrupciones">
+          <span class="pt-tag pt-on">Disponible</span>
+          <h3>Las Corrupciones Empíricas</h3>
+          <p class="soft">Seis figuras de 100 mm en resina gris. Gíralas en 3D antes de elegir.</p>
+          <span class="pt-go">Ver la colección →</span>
+        </a>
+        <div class="pt-card pt-soon" aria-label="Ascended Oaths, en desarrollo">
+          <span class="pt-tag">En desarrollo</span>
+          <h3>Ascended Oaths</h3>
+          <p class="pt-cipher" aria-hidden="true">ᚠᛟᚱ ᛋᛉᚲ ᛞᚾᛖ ᛒᛏᚢ ᚦᛗᛚ ᛜᛇᚨ</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-sec pt-minis" id="minis">
+    <div class="wrap">
+      <h2 class="pt-h2">Minis para tu mesa</h2>
+      <p class="soft pt-sub">Rol y wargames con diseños propios, sin pintar y listas para imprimar.</p>
+      <div class="pt-grid">
+        <a class="pt-race" href="rol#goblins"><span class="pt-sc">28 mm</span><h3>Horda goblin</h3><p class="soft">Una banda de goblins con jefe, chamán y tropa.</p></a>
+        <a class="pt-race" href="rol#nomuertos"><span class="pt-sc">28 mm</span><h3>Guardia no muerta</h3><p class="soft">Un necromante y su guardia de esqueletos.</p></a>
+        <a class="pt-race" href="rol#aventureros"><span class="pt-sc">32 mm</span><h3>Grupo de aventureros</h3><p class="soft">Catorce héroes para tu partida.</p></a>
+        <a class="pt-race" href="rol#acorazados"><span class="pt-sc">32 mm</span><h3>La Legión de Ceniza</h3><p class="soft">Zelotes acorazados de capa quemada y respirador de fuelle.</p></a>
+        <a class="pt-race" href="rol#cripta"><span class="pt-sc">32 mm</span><h3>La Cofradía del Hueso Hueco</h3><p class="soft">Huesos reales unidos con latón y relojería, con una vela viva dentro.</p></a>
+        <a class="pt-race" href="rol#alba"><span class="pt-sc">32–100 mm</span><h3>Alba Quebrada</h3><p class="soft">Una orden de ángeles de aureola rota.</p></a>
+        <a class="pt-race" href="rol#monstruos"><span class="pt-sc">32 mm</span><h3>Monstruos y jefes</h3><p class="soft">Dragones, ogros y jefes finales para tus partidas.</p></a>
+      </div>
+    </div>
+  </section>
+
+  <section class="pt-sec">
+    <div class="wrap">
+      <h2 class="pt-h2">Una pieza solo tuya</h2>
+      <p class="soft pt-sub">Cuéntanos qué figura quieres, sube tus referencias o tu propio modelo y sigue el encargo desde tu cuenta.</p>
+      <div class="row-btns"><a class="btn" href="encargos">Hacer un encargo <span class="arrow">→</span></a></div>
     </div>
   </section>
 </main>
 <footer id="site-footer"></footer>
-<script src="assets/app.js?v=14"></script>
 <script src="assets/vendor/three.min.js"></script>
 <script src="assets/vendor/GLTFLoader.js"></script>
-<script src="assets/home-corrupciones.js?v=1"></script>
-<script src="assets/anuncio.js?v=5"></script>
-<script data-goatcounter="https://hokane.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
+<script src="assets/vendor/meshopt_decoder.js"></script>
+<script src="assets/app.js?v=14"></script>
+<script src="assets/portada.js?v=1"></script>
+<script src="assets/anuncio.js?v=2"></script>
 </body>
 </html>
