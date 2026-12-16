@@ -471,3 +471,7 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
 .mcat.mcard.oaths:hover{transform:none;border-color:var(--line)}
 @media (max-width:1000px){.mcats:not(.cinta){grid-template-columns:repeat(2,minmax(0,1fr))}.mcats:not(.cinta) .mcat.mcard{height:340px}}
 @media (max-width:520px){.mcats:not(.cinta) .mcat.mcard{height:300px}.mcats:not(.cinta) .mcard b{font-size:1.15rem}}
+
+/* PayPal: el iframe de los botones es de tema claro; sin esto el modo oscuro le pinta un cuadro blanco */
+#paypal-buttons{color-scheme:light}
+@media (max-width:520px){.mcat-top{font-size:.68rem;gap:6px;white-space:nowrap}.mcats:not(.cinta) .mcat.mcard canvas{bottom:74px;height:calc(100% - 100px)}.mcats:not(.cinta) .mcard b{font-size:1.05rem;line-height:1.1}}

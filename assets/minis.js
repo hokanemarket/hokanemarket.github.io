@@ -70,13 +70,13 @@
    ]});
   CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", coleccion: true, dir: "modelos/corrupciones/", v: 2, hd: true, cardhd: true, price: 25, fit: 42,
    minis: [
-    ["ascendido", "El Ascendido", "Figura · 100 mm · 25 €"],
-    ["portador", "El Portador de Brazos", "Figura · 100 mm · 25 €"],
-    ["pastor", "El Pastor del Vacío", "Figura · 100 mm · 25 €"],
-    ["madre", "La Madre de las Costuras", "Figura · 100 mm · 25 €"],
-    ["gloton", "El Glotón", "Figura · 100 mm · 25 €"],
-    ["reptador", "El Reptador de Ceniza", "Figura · 100 mm · 25 €"],
-    ["sonriente", "El Sonriente del Pozo", "Figura · 100 mm · 25 €"]
+    ["ascendido", "El Ascendido", "100 mm · 25 €"],
+    ["portador", "El Portador de Brazos", "100 mm · 25 €"],
+    ["pastor", "El Pastor del Vacío", "100 mm · 25 €"],
+    ["madre", "La Madre de las Costuras", "100 mm · 25 €"],
+    ["gloton", "El Glotón", "100 mm · 25 €"],
+    ["reptador", "El Reptador de Ceniza", "100 mm · 25 €"],
+    ["sonriente", "El Sonriente del Pozo", "100 mm · 25 €"]
    ]});
   CATS.push({id: "oaths", name: "Ascended Oaths", desc: "", scale: "", dir: "", coleccion: true, cipher: true, minis: []});
   const COLS = document.body.dataset.set === "colecciones", DEF = COLS ? "corrupciones" : "goblins";
@@ -113,7 +113,7 @@
       const cv = kids[i].querySelector("canvas");
       let ri = REP[c.id] ? c.minis.findIndex(m => m[0] === REP[c.id]) : 0; if (ri < 0) ri = 0;
       const m = c.minis[ri];
-      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true, true) : viewer(cv, c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1), c.fit, false, true, true));
+      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true, true) : viewer(cv, c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1), c.id === "alba" ? 38 : c.fit, false, true, true));
     });
   };
   paintCats();
