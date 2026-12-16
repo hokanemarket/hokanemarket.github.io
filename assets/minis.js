@@ -68,7 +68,7 @@
     ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
     ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
    ]});
-  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", dir: "modelos/corrupciones/", v: 2, hd: true, cardhd: true, price: 25, fit: 42,
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", coleccion: true, dir: "modelos/corrupciones/", v: 2, hd: true, cardhd: true, price: 25, fit: 42,
    minis: [
     ["ascendido", "El Ascendido", "Figura · 100 mm · 25 €"],
     ["portador", "El Portador de Brazos", "Figura · 100 mm · 25 €"],
@@ -78,12 +78,15 @@
     ["reptador", "El Reptador de Ceniza", "Figura · 100 mm · 25 €"],
     ["sonriente", "El Sonriente del Pozo", "Figura · 100 mm · 25 €"]
    ]});
+  CATS.push({id: "oaths", name: "Ascended Oaths", desc: "", scale: "", dir: "", coleccion: true, cipher: true, minis: []});
+  const COLS = document.body.dataset.set === "colecciones", DEF = COLS ? "corrupciones" : "goblins";
+  if (!COLS && location.hash === "#corrupciones") { location.replace("colecciones#corrupciones"); return; }
   // Minis añadidas desde el panel de administración (se guardan en la base de datos)
   const base = CATS.map(c => ({...c, minis: c.minis.slice()}));
   function mergeDb() {
     let extra = []; try { extra = (JSON.parse(localStorage.getItem("hk-db") || "null") || {}).minis || []; } catch (e) {}
     CATS.length = 0;
-    base.forEach(c => {
+    base.filter(c => !!c.coleccion === COLS).forEach(c => {
       const add = extra.filter(m => m.category === c.id).map(m => [m.model_url, m.name, m.description || "", true]);
       const minis = c.minis.concat(add);
       CATS.push({...c, minis, soon: minis.length ? false : true});
@@ -99,59 +102,26 @@
   const REP = {alba: "serafin", corrupciones: "ascendido"};   // figura que se ve girando en la tarjeta de cada categoría (por defecto, la primera)
   const paintCats = () => {
     cardViewers.forEach(v => v.dispose()); cardViewers = [];
-    const card = c => `<button type="button" class="mcat mcard${c.soon ? " soon" : ""}" data-cat="${c.id}" ${c.soon ? "disabled" : ""}>${(has3D && !c.soon) ? `<canvas width="420" height="560" aria-hidden="true"></canvas>` : ""}<span class="mcat-top"><span>${c.soon ? "Próximamente" : c.minis.length + (c.minis.length === 1 ? " modelo" : " modelos")}</span><span>${c.scale}</span></span><b>${c.name}</b></button>`;
-    const h = CATS.map(card).join("");
-    catsEl.classList.add("cinta");
-    catsEl.innerHTML = `<div class="cinta-track">${h}${h}</div>`;
-    const kids = [].slice.call(catsEl.firstChild.children), n = CATS.length;
+    const card = c => c.cipher
+      ? `<div class="mcat mcard soon oaths" role="img" aria-label="${c.name}, en desarrollo"><span class="mcat-top"><span>En desarrollo</span><span></span></span><i class="cipher" aria-hidden="true">ᚠᛟᚱ ᛋᛉᚲ ᛞᚾᛖ ᛒᛏᚢ ᚦᛗᛚ ᛜᛇᚨ</i><b>${c.name}</b></div>`
+      : `<button type="button" class="mcat mcard${c.soon ? " soon" : ""}" data-cat="${c.id}" ${c.soon ? "disabled" : ""}>${(has3D && !c.soon) ? `<canvas width="420" height="560" aria-hidden="true"></canvas>` : ""}<span class="mcat-top"><span>${c.soon ? "Próximamente" : c.minis.length + (c.minis.length === 1 ? " modelo" : " modelos")}</span><span>${c.scale}</span></span><b>${c.name}</b></button>`;
+    catsEl.classList.remove("cinta");
+    catsEl.innerHTML = CATS.map(card).join("");
+    const kids = [].slice.call(catsEl.children);
     CATS.forEach((c, i) => {
       if (c.soon || !has3D) return;
-      const cv = kids[i].querySelector("canvas"); cv._m = kids[i + n].querySelector("canvas");
+      const cv = kids[i].querySelector("canvas");
       let ri = REP[c.id] ? c.minis.findIndex(m => m[0] === REP[c.id]) : 0; if (ri < 0) ri = 0;
       const m = c.minis[ri];
-      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true) : viewer(cv, c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1), c.fit, false, true));
+      cardViewers.push(m[3] ? viewer(cv, m[0], c.id === "monstruos" ? 52 : 40, false, true, true) : viewer(cv, c.dir + m[0] + (c.cardhd ? "_hd" : "") + ".glb?v=" + (c.v || 1), c.fit, false, true, true));
     });
-    if (!cintaInit) {
-      cintaInit = true;
-      catsEl.addEventListener("mouseenter", () => { cintaPause = true; }); catsEl.addEventListener("mouseleave", () => { cintaPause = false; });
-      // en el móvil la cinta se desliza con el dedo (con algo de inercia) y sigue sola al soltar
-      let tx = 0, lx = 0, lt = 0, off0 = 0, moved = false, resume = 0;
-      const wrap = o => { const tr = catsEl.firstChild, half = tr ? tr.scrollWidth / 2 : 0; return half > 0 ? ((o % half) + half) % half : o; };
-      catsEl.addEventListener("touchstart", e => { cintaPause = true; clearTimeout(resume); tx = lx = e.touches[0].clientX; lt = performance.now(); off0 = cintaOff; moved = false; cintaInert = 0; }, {passive: true});
-      catsEl.addEventListener("touchmove", e => {
-        const x = e.touches[0].clientX, now = performance.now();
-        if (Math.abs(x - tx) > 6) moved = true;
-        cintaOff = wrap(off0 - (x - tx));
-        if (now > lt) cintaInert = -(x - lx) / (now - lt);
-        lx = x; lt = now;
-      }, {passive: true});
-      catsEl.addEventListener("touchend", () => { resume = setTimeout(() => { cintaPause = false; }, 2500); }, {passive: true});
-      // en PC también se arrastra con el ratón
-      let md = false, mx = 0, mo0 = 0;
-      catsEl.addEventListener("pointerdown", e => { if (e.pointerType !== "mouse" || e.button) return; md = true; moved = false; mx = e.clientX; mo0 = cintaOff; cintaPause = true; cintaInert = 0; lx = e.clientX; lt = performance.now(); catsEl.classList.add("grab"); });
-      addEventListener("pointermove", e => { if (!md) return; const dx = e.clientX - mx; if (Math.abs(dx) > 5) moved = true; cintaOff = wrap(mo0 - dx); const now = performance.now(); if (now > lt) cintaInert = -(e.clientX - lx) / (now - lt); lx = e.clientX; lt = now; });
-      const mup = () => { if (!md) return; md = false; catsEl.classList.remove("grab"); setTimeout(() => { cintaPause = false; }, 1500); };
-      addEventListener("pointerup", mup); addEventListener("pointercancel", mup);
-      catsEl.addEventListener("dragstart", e => e.preventDefault());
-      catsEl.addEventListener("click", e => { if (moved) { e.stopPropagation(); e.preventDefault(); moved = false; } }, true);
-      let last = performance.now();
-      (function tick(t) {
-        requestAnimationFrame(tick);
-        const dt = Math.min(t - last, 50); last = t;
-        const tr = catsEl.firstChild; if (!tr || !tr.scrollWidth) return;
-        const half = tr.scrollWidth / 2;
-        if (!cintaPause && !REDUCE && half > 0) { cintaOff += dt * .035; if (cintaOff >= half) cintaOff -= half; }
-        if (Math.abs(cintaInert) > 0.01) { cintaOff += cintaInert * dt; cintaInert *= 0.94; if (half > 0) cintaOff = ((cintaOff % half) + half) % half; } else cintaInert = 0;
-        tr.style.transform = "translateX(" + (-cintaOff) + "px)";
-      })(last);
-    }
   };
   paintCats();
 
   let viewers = [];
   function stopAll() { viewers.forEach(v => v.dispose()); viewers = []; }
 
-  function viewer(canvas, url, fitH, zoomable, shared) {
+  function viewer(canvas, url, fitH, zoomable, shared, still) {
     const r = shared ? (window._hkSR || (window._hkSR = new THREE.WebGLRenderer({antialias: true, alpha: true}))) : new THREE.WebGLRenderer({canvas, antialias: true, alpha: true});
     r.setPixelRatio(Math.min(devicePixelRatio || 1, 2));
     if (r.outputEncoding !== undefined) r.outputEncoding = THREE.sRGBEncoding;
@@ -161,7 +131,7 @@
     const f = new THREE.DirectionalLight(0xffffff, .35); f.position.set(-60, 20, 30); s.add(f);
     const rim = new THREE.DirectionalLight(0xffffff, .4); rim.position.set(0, 40, -80); s.add(rim);
     const holder = new THREE.Group(); s.add(holder);
-    let alive = true, visible = true, drag = null, rot = 0, vel = 0, p0 = null, zf = 1;
+    let alive = true, visible = true, drag = null, rot = 0, vel = 0, p0 = null, zf = 1, stillN = 0;
     const tgt = new THREE.Vector3(0, 23, 0);
     const setZ = z => { zf = Math.min(1, Math.max(.4, z)); if (p0) { cam.position.copy(tgt).addScaledVector(p0.clone().sub(tgt), zf); cam.lookAt(tgt); } };
     if (zoomable) canvas.addEventListener("wheel", e => { e.preventDefault(); setZ(zf * (e.deltaY > 0 ? 1.1 : .9)); }, {passive: false});
@@ -187,7 +157,8 @@
     (function loop() {
       if (!alive) return;
       if (visible) {
-        if (drag === null) { vel *= .94; rot += vel + (REDUCE ? 0 : .008); }
+        if (still) { rot = 0; if (!p0 || stillN > 2) { requestAnimationFrame(loop); return; } stillN++; }
+        else if (drag === null) { vel *= .94; rot += vel + (REDUCE ? 0 : .008); }
         holder.rotation.y = rot; r.render(s, cam);
         if (shared) { [canvas, canvas._m].forEach(cv => { if (!cv) return; const x = cv.getContext("2d"); x.clearRect(0, 0, cv.width, cv.height); x.drawImage(r.domElement, 0, 0, cv.width, cv.height); }); }
       }
@@ -320,12 +291,12 @@
   }
 
   catsEl.addEventListener("click", e => { const b = e.target.closest(".mcat"); if (b && !b.disabled) open(b.dataset.cat, true); });
-  open((location.hash || "").slice(1) || "goblins", !!location.hash);
+  open((location.hash || "").slice(1) || DEF, !!location.hash);
   addEventListener("hashchange", () => { const h = (location.hash || "").slice(1); if (h && (!cur || cur.id !== h) && CATS.some(c => c.id === h && !c.soon)) open(h, true); });
   // si llegan minis nuevas de la base, repintar
   document.addEventListener("hk:data", () => {
     const before = JSON.stringify(CATS.map(c => c.minis.length)); mergeDb();
     if (JSON.stringify(CATS.map(c => c.minis.length)) === before) { paintPrices(); paintPick(); return; }
-    paintCats(); const cur = (location.hash || "").slice(1) || "goblins"; open(CATS.some(c => c.id === cur && !c.soon) ? cur : "goblins", false);
+    paintCats(); const cur = (location.hash || "").slice(1) || DEF; open(CATS.some(c => c.id === cur && !c.soon) ? cur : DEF, false);
   });
 })();

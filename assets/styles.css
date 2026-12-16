@@ -462,3 +462,12 @@ details.hcard>summary{list-style:none}details.hcard>summary::-webkit-details-mar
 .mcats.cinta{cursor:grab;user-select:none;-webkit-user-select:none}
 .mcats.cinta.grab{cursor:grabbing}
 .mcats.cinta .mcat canvas{pointer-events:none}
+
+/* categorías: cuadrícula fija, con los modelos quietos mirando al frente (sustituye a la cinta) */
+.mcats:not(.cinta){display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:14px}
+.mcats:not(.cinta) .mcat.mcard{flex:none;width:auto;height:380px}
+.mcat.mcard .cipher{position:absolute;left:14px;right:14px;top:50%;transform:translateY(-50%);font-style:normal;font-size:1.15rem;letter-spacing:.2em;line-height:1.8;text-align:center;color:var(--soft);opacity:.55;user-select:none;word-break:break-word}
+.mcat.mcard.oaths{cursor:default}
+.mcat.mcard.oaths:hover{transform:none;border-color:var(--line)}
+@media (max-width:1000px){.mcats:not(.cinta){grid-template-columns:repeat(2,minmax(0,1fr))}.mcats:not(.cinta) .mcat.mcard{height:340px}}
+@media (max-width:520px){.mcats:not(.cinta) .mcat.mcard{height:300px}.mcats:not(.cinta) .mcard b{font-size:1.15rem}}
