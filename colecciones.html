@@ -25,7 +25,7 @@
 <meta name="description" content="Las cajas sorpresa de Hokane: figuras de resina en colecciones limitadas. Próximamente.">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Schibsted+Grotesk:wght@400;500;600;700;800&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="assets/styles.css?v=8">
+<link rel="stylesheet" href="assets/styles.css?v=18">
 <style>
 .boxes{align-items:stretch}
 .boxcard{min-width:0;grid-template-columns:minmax(0,1fr);align-content:start}
@@ -36,17 +36,28 @@
 .fig.sil .art img{width:100%;height:100%;display:block;border-radius:inherit}
 </style>
 </head>
-<body data-page="colecciones">
+<body data-page="colecciones" data-set="colecciones">
 <header id="site-header"></header>
 <main>
   <div class="page-head">
     <div class="wrap">
       <h1>Colecciones</h1>
-      <p>Cada colección es una caja sorpresa de figuras de resina. Una caja nueva cada 2–3 meses.</p>
+      <p>Figuras de resina de 100 mm con diseños propios, y las cajas sorpresa de Hokane.</p>
     </div>
   </div>
 
+  <section id="corrupciones" style="padding-top:48px">
+    <div class="wrap">
+      <div class="mhead"><span class="label">Figuras de 100 mm</span><h2>Nuestras colecciones</h2></div>
+      <div class="mcats" id="miniCats"></div>
+      <div class="mgal" id="miniGal" hidden></div>
+    </div>
+  </section>
+
   <section style="padding-top:48px">
+    <div class="wrap"><div class="mhead"><span class="label">Cajas</span><h2>Cajas sorpresa</h2></div></div>
+  </section>
+  <section style="padding-top:0">
     <div class="wrap boxes" id="boxes"></div>
   </section>
 
@@ -88,6 +99,10 @@ function renderHoki() {
 }
 if (HK.hoki && HK.hoki.open) renderHoki(); else document.addEventListener("hk:hoki", renderHoki, {once: true});
 </script>
+<script src="assets/vendor/three.min.js"></script>
+<script src="assets/vendor/GLTFLoader.js"></script>
+<script src="assets/vendor/meshopt_decoder.js"></script>
+<script src="assets/minis.js?v=31"></script>
 <script src="assets/colecciones-cajas.js"></script>
 <script data-goatcounter="https://hokane.goatcounter.com/count" async src="https://gc.zgo.at/count.js"></script>
 </body>
