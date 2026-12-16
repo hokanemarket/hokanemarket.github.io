@@ -181,6 +181,7 @@
     return it.length ? `<p class="moffers" style="margin:8px 0 0;font-size:.92rem">${it.join(" · ")}</p>` : "";
   }
 
+  const corrId = name => { const e = Object.entries(typeof PRODUCTS !== "undefined" ? PRODUCTS : {}).find(([k, v]) => v.section === "colecciones" && (v.name || "").indexOf(name + " (Corrupciones") === 0); return e ? e[0] : ""; };
   function open(id, scroll) {
     const c = CATS.find(x => x.id === id && !x.soon); if (!c) return;
     catsEl.querySelectorAll(".mcat").forEach(b => b.setAttribute("aria-pressed", b.dataset.cat === id));
@@ -192,7 +193,7 @@
       ${p ? `<div class="mgal-buy"><div style="text-align:right"><span class="price num">${p.price} €</span>${(m => m ? `<small class="soft" style="display:block">${pk && pk.size ? "Pack de " + m[1] + " minis a elegir" : "Set de " + m[1] + " minis"}</small>` : "")(/\((\d+) minis\)/.exec(p.name || ""))}</div>${(typeof CONFIG !== "undefined" && !CONFIG.salesOpen) ? `<button class="btn" type="button" disabled title="La tienda abre muy pronto">Próximamente</button>` : `<button class="btn" type="button" data-add="${c.pack}">Añadir el pack <span class="arrow">→</span></button>`}</div>` : ""}</div>
       <div class="mgrid">${c.minis.map(([file, name, txt], i) => `<figure class="mini3d" data-i="${i}"><div class="mstage">${has3D ? `<canvas aria-label="Modelo 3D de ${(window.HK && HK.esc) ? HK.esc(name) : name}"></canvas>` : ""}<span class="mload">Cargando 3D…</span></div>
       <figcaption><b>${(window.HK && HK.esc) ? HK.esc(name) : name}</b><small>${(window.HK && HK.esc) ? HK.esc(txt) : txt}</small>${pk && pk.per && pk.per[file] ? `<small class="mpr num" data-pf="${file}" style="display:block;margin-top:2px"></small>` : ""}</figcaption>
-      <div class="mini-acts">${has3D ? `<button type="button" class="btn line small" data-big="${i}">Ver en grande</button>` : ""}${pk ? `<button type="button" class="btn line small mpick" data-pick="${i}" aria-pressed="false">Elegir</button>` : ""}</div></figure>`).join("")}</div>
+      <div class="mini-acts">${has3D ? `<button type="button" class="btn line small" data-big="${i}">Ver en grande</button>` : ""}${c.id === "corrupciones" && corrId(name) ? `<button type="button" class="btn small" data-add="${corrId(name)}">Añadir al carrito</button>` : ""}${pk ? `<button type="button" class="btn line small mpick" data-pick="${i}" aria-pressed="false">Elegir</button>` : ""}</div></figure>`).join("")}</div>
       ${pk ? `<div class="mpickbar" id="pickBar"><span id="pickTxt" class="soft">${esc(pk.hint)}</span><span class="mpb-acts"><button type="button" class="btn line small" id="pickClear" hidden>Quitar selección</button><button type="button" class="btn small" id="pickAdd" disabled>Añadir al carrito</button></span></div>` : ""}`;
     sel = []; cur = c; paintPick(); paintPrices();
     if (has3D) gal.querySelectorAll("canvas").forEach((cv, i) => { const m = c.minis[i];
