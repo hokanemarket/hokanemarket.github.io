@@ -68,15 +68,15 @@
     ["caballero", "Caballero de las Siete Vidrieras", "Líder · 54 mm. Armadura de vitral y rosetón por aureola."],
     ["serafin", "El Serafín Roto", "Jefe · 100 mm. Seis alas, doble aureola, campana, incensario y espada."]
    ]});
-  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", coleccion: true, dir: "modelos/corrupciones/", v: 2, hd: true, cardhd: true, price: 25, fit: 42,
+  CATS.push({id: "corrupciones", name: "Las Corrupciones Empíricas", desc: "Siete figuras nuevas de 100 mm: criaturas de otro mundo para tu mesa. Nueva colección.", scale: "100 mm", coleccion: true, dir: "modelos/corrupciones/", v: 2, hd: true, cardhd: true, price: 20, fit: 42,
    minis: [
-    ["ascendido", "El Ascendido", "100 mm · 25 €"],
-    ["portador", "El Portador de Brazos", "100 mm · 25 €"],
-    ["pastor", "El Pastor del Vacío", "100 mm · 25 €"],
-    ["madre", "La Madre de las Costuras", "100 mm · 25 €"],
-    ["gloton", "El Glotón", "100 mm · 25 €"],
-    ["reptador", "El Reptador de Ceniza", "100 mm · 25 €"],
-    ["sonriente", "El Sonriente del Pozo", "100 mm · 25 €"]
+    ["ascendido", "El Ascendido", "100 mm · 20 €"],
+    ["portador", "El Portador de Brazos", "100 mm · 20 €"],
+    ["pastor", "El Pastor del Vacío", "100 mm · 20 €"],
+    ["madre", "La Madre de las Costuras", "100 mm · 20 €"],
+    ["gloton", "El Glotón", "100 mm · 20 €"],
+    ["reptador", "El Reptador de Ceniza", "100 mm · 20 €"],
+    ["sonriente", "El Sonriente del Pozo", "100 mm · 20 €"]
    ]});
   CATS.push({id: "oaths", name: "Ascended Oaths", desc: "", scale: "", dir: "", coleccion: true, cipher: true, minis: []});
   const COLS = document.body.dataset.set === "colecciones", DEF = COLS ? "corrupciones" : "goblins";
